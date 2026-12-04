@@ -1,0 +1,233 @@
+import { defineSchema, defineTable } from 'convex/server';
+import { v } from 'convex/values';
+import {
+  callOutcomeV,
+  carrierV,
+  confirmationStatusV,
+  deliveryTypeV,
+  encryptedV,
+  localeV,
+  orderSourceV,
+  roleV,
+  shippingStatusV,
+} from './validators';
+
+export default defineSchema({
+  // App-owned users table; Convex Auth 2.x components store only identities/sessions.
+  users: defineTable({
+    name: v.optional(v.string()),
+    email: v.optional(v.string()),
+    image: v.optional(v.string()),
+    locale: v.optional(localeV),
+  }).index('by_email', ['email']),
+
+  // ---------- Tenancy ----------
+  merchants: defineTable({
+    name: v.string(),
+    locale: localeV,
+    settings: v.object({
+      maxCallAttempts: v.number(),
+      retryDelayMinutes: v.array(v.number()),
+    }),
+    createdBy: v.id('users'),
+  }),
+
+  memberships: defineTable({
+    merchantId: v.id('merchants'),
+    userId: v.id('users'),
+    role: roleV,
+  })
+    .index('by_user', ['userId'])
+    .index('by_merchant', ['merchantId'])
+    .index('by_merchant_user', ['merchantId', 'userId']),
+
+  invitations: defineTable({
+    merchantId: v.id('merchants'),
+    email: v.string(),
+    role: roleV,
+    tokenHash: v.string(),
+    expiresAt: v.number(),
+    status: v.union(v.literal('pending'), v.literal('accepted'), v.literal('revoked')),
+  })
+    .index('by_token', ['tokenHash'])
+    .index('by_merchant', ['merchantId']),
+
+  // ---------- Shopify ----------
+  shopifyStores: defineTable({
+    merchantId: v.id('merchants'),
+    shopDomain: v.string(),
+    accessToken: encryptedV,
+    scopes: v.string(),
+    status: v.union(v.literal('active'), v.literal('disconnected')),
+  })
+    .index('by_shop_domain', ['shopDomain'])
+    .index('by_merchant', ['merchantId']),
+
+  oauthStates: defineTable({
+    nonce: v.string(),
+    merchantId: v.id('merchants'),
+    shopDomain: v.string(),
+    expiresAt: v.number(),
+  }).index('by_nonce', ['nonce']),
+
+  webhookEvents: defineTable({
+    storeId: v.id('shopifyStores'),
+    merchantId: v.id('merchants'),
+    webhookId: v.string(),
+    topic: v.string(),
+    payload: v.string(),
+    status: v.union(v.literal('received'), v.literal('processed'), v.literal('failed')),
+    attempts: v.number(),
+    error: v.optional(v.string()),
+  })
+    .index('by_webhook_id', ['webhookId'])
+    .index('by_status', ['status']),
+
+  // ---------- Reference data ----------
+  wilayas: defineTable({
+    code: v.number(),
+    nameAr: v.string(),
+    nameFr: v.string(),
+    nameEn: v.string(),
+  }).index('by_code', ['code']),
+
+  communes: defineTable({
+    wilayaCode: v.number(),
+    nameAr: v.string(),
+    nameFr: v.string(),
+    nameEn: v.string(),
+    postalCode: v.optional(v.string()),
+  }).index('by_wilaya', ['wilayaCode']),
+
+  // ---------- Customers & orders ----------
+  customers: defineTable({
+    merchantId: v.id('merchants'),
+    phone: v.string(), // +213XXXXXXXXX
+    name: v.string(),
+    ordersCount: v.number(),
+    deliveredCount: v.number(),
+    returnedCount: v.number(),
+    blocked: v.boolean(),
+    tags: v.array(v.string()),
+  }).index('by_merchant_phone', ['merchantId', 'phone']),
+
+  orders: defineTable({
+    merchantId: v.id('merchants'),
+    source: orderSourceV,
+    storeId: v.optional(v.id('shopifyStores')),
+    externalId: v.string(),
+    externalName: v.string(),
+    sourceUpdatedAt: v.number(),
+    customerId: v.optional(v.id('customers')),
+    customer: v.object({
+      name: v.string(),
+      phone: v.optional(v.string()),
+      phoneRaw: v.string(),
+      phoneValid: v.boolean(),
+    }),
+    wilayaCode: v.optional(v.number()),
+    communeId: v.optional(v.id('communes')),
+    addressLine: v.string(),
+    deliveryType: deliveryTypeV,
+    items: v.array(
+      v.object({
+        externalLineId: v.string(),
+        productId: v.optional(v.string()),
+        title: v.string(),
+        variant: v.optional(v.string()),
+        sku: v.optional(v.string()),
+        quantity: v.number(),
+        unitPrice: v.number(),
+        costPrice: v.optional(v.number()),
+      }),
+    ),
+    shippingFee: v.number(),
+    total: v.number(),
+    confirmationStatus: confirmationStatusV,
+    shippingStatus: shippingStatusV,
+    callAttempts: v.number(),
+    nextCallAt: v.optional(v.number()),
+    lockedBy: v.optional(v.id('users')),
+    lockedUntil: v.optional(v.number()),
+    assignedTo: v.optional(v.id('users')),
+  })
+    .index('by_merchant_external', ['merchantId', 'source', 'externalId'])
+    .index('by_merchant_confirmation', ['merchantId', 'confirmationStatus', 'nextCallAt'])
+    .index('by_merchant_confirmation_wilaya', ['merchantId', 'confirmationStatus', 'wilayaCode'])
+    .index('by_merchant_assignee', ['merchantId', 'assignedTo', 'confirmationStatus'])
+    .index('by_merchant_shipping', ['merchantId', 'shippingStatus'])
+    .index('by_merchant_phone', ['merchantId', 'customer.phone']),
+
+  orderEvents: defineTable({
+    merchantId: v.id('merchants'),
+    orderId: v.id('orders'),
+    actorId: v.optional(v.id('users')),
+    type: v.string(),
+    data: v.string(),
+  }).index('by_order', ['orderId']),
+
+  callAttempts: defineTable({
+    merchantId: v.id('merchants'),
+    orderId: v.id('orders'),
+    agentId: v.id('users'),
+    outcome: callOutcomeV,
+    note: v.optional(v.string()),
+    postponedUntil: v.optional(v.number()),
+  })
+    .index('by_order', ['orderId'])
+    .index('by_merchant_agent', ['merchantId', 'agentId']),
+
+  // ---------- Carriers & tracking ----------
+  carrierAccounts: defineTable({
+    merchantId: v.id('merchants'),
+    carrier: carrierV,
+    credentials: encryptedV,
+    status: v.union(v.literal('active'), v.literal('invalid')),
+  }).index('by_merchant_carrier', ['merchantId', 'carrier']),
+
+  shipments: defineTable({
+    merchantId: v.id('merchants'),
+    orderId: v.id('orders'),
+    carrier: carrierV,
+    trackingId: v.string(),
+    trackingSource: v.union(v.literal('manual'), v.literal('shopify_fulfillment')),
+    rawStatus: v.optional(v.string()),
+    status: shippingStatusV,
+    lastStatusChangeAt: v.number(),
+    lastCheckedAt: v.optional(v.number()),
+    nextCheckAt: v.number(),
+    consecutiveFailures: v.number(),
+  })
+    .index('by_order', ['orderId'])
+    .index('by_carrier_tracking', ['carrier', 'trackingId'])
+    .index('by_next_check', ['nextCheckAt']),
+
+  shipmentEvents: defineTable({
+    shipmentId: v.id('shipments'),
+    rawStatus: v.string(),
+    status: shippingStatusV,
+    occurredAt: v.number(),
+    location: v.optional(v.string()),
+  }).index('by_shipment', ['shipmentId']),
+
+  alerts: defineTable({
+    merchantId: v.id('merchants'),
+    shipmentId: v.optional(v.id('shipments')),
+    orderId: v.optional(v.id('orders')),
+    type: v.union(v.literal('returned'), v.literal('failed'), v.literal('stalled')),
+    seenAt: v.optional(v.number()),
+  }).index('by_merchant_unseen', ['merchantId', 'seenAt']),
+
+  // ---------- Notifications ----------
+  notifications: defineTable({
+    merchantId: v.id('merchants'),
+    orderId: v.optional(v.id('orders')),
+    channel: v.union(v.literal('sms'), v.literal('whatsapp')),
+    provider: v.string(),
+    to: v.string(),
+    template: v.string(),
+    status: v.union(v.literal('queued'), v.literal('sent'), v.literal('failed')),
+    attempts: v.number(),
+    error: v.optional(v.string()),
+  }).index('by_merchant', ['merchantId']),
+});
