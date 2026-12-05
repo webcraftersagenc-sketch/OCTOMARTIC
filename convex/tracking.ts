@@ -1,7 +1,8 @@
 import { paginationOptsValidator } from 'convex/server';
 import { v } from 'convex/values';
 import { decryptString } from '../shared/crypto';
-import { CARRIERS } from '../shared/carriers/registry';
+import { isCarrierId } from '../shared/carriers/catalog';
+import { getCarrier } from '../shared/carriers/registry';
 import { CarrierError } from '../shared/carriers/types';
 import { failureBackoff, STALLED_AFTER_MS, TERMINAL_SHIPPING, trackingInterval } from '../shared/scheduling';
 import type { ShippingStatus } from '../shared/statuses';
@@ -21,7 +22,9 @@ export const addTracking = mutation({
     const { merchantId, userId } = await requireMember(ctx);
     const order = await getOwned(ctx, merchantId, args.orderId);
     const trackingId = args.trackingId.trim();
-    if (!/^[A-Za-z0-9-]{4,40}$/.test(trackingId)) throw appError('INVALID_INPUT', 'tracking_invalid');
+    if (!isCarrierId(args.carrier)) throw appError('INVALID_INPUT', 'carrier_unknown');
+    // Maystro ids are UUIDs, Procolis uses the merchant's own reference: allow . _ / too.
+    if (!/^[A-Za-z0-9][A-Za-z0-9._/-]{2,63}$/.test(trackingId)) throw appError('INVALID_INPUT', 'tracking_invalid');
     if (order.confirmationStatus !== 'confirmed') throw appError('CONFLICT', 'order_not_confirmed');
     const existing = await ctx.db.query('shipments').withIndex('by_order', (q) => q.eq('orderId', order._id)).first();
     if (existing) throw appError('CONFLICT', 'shipment_exists');
@@ -122,10 +125,14 @@ export const pollOne = internalAction({
       await ctx.runMutation(internal.tracking.recordFailure, { shipmentId: shipment._id, error: 'no_active_credentials' });
       return null;
     }
-    const adapter = CARRIERS[shipment.carrier];
+    const carrier = getCarrier(shipment.carrier);
+    if (!carrier) {
+      await ctx.runMutation(internal.tracking.recordFailure, { shipmentId: shipment._id, error: 'carrier_unknown' });
+      return null;
+    }
     try {
-      const creds = adapter.parseCredentials(JSON.parse(await decryptString(account.credentials, requireEnv('ENCRYPTION_KEY'))));
-      const result = await adapter.trackParcel(shipment.trackingId, creds, fetch);
+      const creds = carrier.adapter.parseCredentials(JSON.parse(await decryptString(account.credentials, requireEnv('ENCRYPTION_KEY'))));
+      const result = await carrier.adapter.trackParcel(shipment.trackingId, creds, { baseUrl: carrier.info.baseUrl, fetchFn: fetch });
       await ctx.runMutation(internal.tracking.applyResult, {
         shipmentId: shipment._id,
         rawStatus: result.rawStatus,
@@ -149,7 +156,7 @@ export const applyResult = internalMutation({
     const shipment = await ctx.db.get(args.shipmentId);
     if (!shipment) return null;
     const now = Date.now();
-    const mapped: ShippingStatus | null = CARRIERS[shipment.carrier].normalizeStatus(args.rawStatus);
+    const mapped: ShippingStatus | null = getCarrier(shipment.carrier)?.adapter.normalizeStatus(args.rawStatus) ?? null;
     const status = mapped ?? shipment.status; // unknown raw status: keep ours, still record it
     const changed = status !== shipment.status;
     const rawChanged = args.rawStatus !== shipment.rawStatus;

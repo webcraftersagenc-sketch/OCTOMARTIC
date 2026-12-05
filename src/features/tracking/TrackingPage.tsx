@@ -10,7 +10,7 @@ import { DataTable } from '@/components/data/DataTable';
 import { ShippingBadge } from '@/components/data/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/input';
-import { errorLabel, formatDateTime, formatDzd, wilayaLabel } from '@/lib/format';
+import { carrierName, errorLabel, formatDateTime, formatDzd, wilayaLabel } from '@/lib/format';
 
 export function TrackingPage() {
   const { t, i18n } = useTranslation();
@@ -23,7 +23,7 @@ export function TrackingPage() {
   type Row = (typeof rows)[number];
 
   const columns: Column<Row>[] = [
-    { key: 'carrier', header: t('orders.carrier'), cell: (r) => <span className="capitalize">{r.shipment.carrier}</span> },
+    { key: 'carrier', header: t('orders.carrier'), cell: (r) => <span dir="ltr">{carrierName(r.shipment.carrier)}</span> },
     { key: 'tn', header: t('tracking.trackingNumber'), cell: (r) => <span dir="ltr" className="font-mono text-xs">{r.shipment.trackingId}</span> },
     { key: 'status', header: t('common.status'), cell: (r) => <ShippingBadge status={r.shipment.status} /> },
     { key: 'raw', header: t('trackingX.raw'), cell: (r) => <span className="text-xs text-muted-foreground">{r.shipment.rawStatus ?? '—'}</span> },

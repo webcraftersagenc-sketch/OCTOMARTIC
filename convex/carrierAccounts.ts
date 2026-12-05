@@ -1,9 +1,9 @@
 import { v } from 'convex/values';
 import { encryptString } from '../shared/crypto';
-import { yalidineCredentialsSchema } from '../shared/carriers/yalidine';
+import { getCarrier } from '../shared/carriers/registry';
 import { internal } from './_generated/api';
-import { action, internalMutation, internalQuery, query } from './_generated/server';
-import { appError, requireMember } from './lib/access';
+import { action, internalMutation, internalQuery, mutation, query } from './_generated/server';
+import { appError, getOwned, requireMember } from './lib/access';
 import { requireEnv } from './lib/env';
 import { carrierV, encryptedV } from './validators';
 
@@ -11,18 +11,28 @@ export const list = query({
   args: {},
   handler: async (ctx) => {
     const { merchantId } = await requireMember(ctx);
-    const rows = await ctx.db.query('carrierAccounts').withIndex('by_merchant_carrier', (q) => q.eq('merchantId', merchantId)).take(20);
+    const rows = await ctx.db.query('carrierAccounts').withIndex('by_merchant_carrier', (q) => q.eq('merchantId', merchantId)).take(200);
+    // Never return credentials, even encrypted.
     return rows.map((r) => ({ _id: r._id, carrier: r.carrier, status: r.status, updatedAt: r._creationTime }));
   },
 });
 
-/** Encrypts carrier API credentials in an action, then stores only the ciphertext. */
+/**
+ * Validates credentials with the company's platform schema, encrypts them in an action
+ * (key from env only), then stores only the ciphertext.
+ */
 export const save = action({
-  args: { carrier: carrierV, apiId: v.string(), apiToken: v.string() },
+  args: { carrier: carrierV, credentials: v.record(v.string(), v.string()) },
   handler: async (ctx, args) => {
-    const creds = yalidineCredentialsSchema.safeParse({ apiId: args.apiId, apiToken: args.apiToken });
-    if (!creds.success) throw appError('INVALID_INPUT', 'credentials_invalid');
-    const credentials = await encryptString(JSON.stringify(creds.data), requireEnv('ENCRYPTION_KEY'));
+    const carrier = getCarrier(args.carrier);
+    if (!carrier) throw appError('INVALID_INPUT', 'carrier_unknown');
+    let creds: unknown;
+    try {
+      creds = carrier.adapter.parseCredentials(args.credentials);
+    } catch {
+      throw appError('INVALID_INPUT', 'credentials_invalid');
+    }
+    const credentials = await encryptString(JSON.stringify(creds), requireEnv('ENCRYPTION_KEY'));
     await ctx.runMutation(internal.carrierAccounts.store, { carrier: args.carrier, credentials });
     return null;
   },
@@ -38,6 +48,16 @@ export const store = internalMutation({
       .unique();
     if (existing) await ctx.db.patch(existing._id, { credentials: args.credentials, status: 'active' });
     else await ctx.db.insert('carrierAccounts', { merchantId, carrier: args.carrier, credentials: args.credentials, status: 'active' });
+    return null;
+  },
+});
+
+export const remove = mutation({
+  args: { accountId: v.id('carrierAccounts') },
+  handler: async (ctx, args) => {
+    const { merchantId } = await requireMember(ctx, 'manager');
+    const account = await getOwned(ctx, merchantId, args.accountId);
+    await ctx.db.delete(account._id);
     return null;
   },
 });

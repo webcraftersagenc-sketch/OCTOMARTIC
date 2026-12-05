@@ -1,6 +1,11 @@
 import type { ShippingStatus } from '../statuses';
 
-export type CarrierId = 'yalidine';
+/** API families: every delivery company runs on one of these. */
+export const PLATFORMS = ['yalidine', 'ecotrack', 'procolis', 'noest', 'maystro', 'zr'] as const;
+export type PlatformId = (typeof PLATFORMS)[number];
+
+/** A delivery company key from the catalog (e.g. "yalidine", "dhd", "noest"). */
+export type CarrierId = string;
 
 export interface TrackingResult {
   rawStatus: string;
@@ -10,14 +15,26 @@ export interface TrackingResult {
 
 export type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
 
+export interface CredentialField {
+  key: string;
+  /** Hidden in the form (tokens, keys). */
+  secret: boolean;
+}
+
+export interface TrackContext {
+  baseUrl: string;
+  fetchFn: FetchFn;
+}
+
 /**
- * One adapter per delivery company. Implementations must be pure apart from `fetch`,
+ * One adapter per API platform. Implementations must be pure apart from `fetch`,
  * so they run in Convex actions and in unit tests with a fake fetch.
  */
-export interface CarrierAdapter<Credentials> {
-  id: CarrierId;
+export interface PlatformAdapter<Credentials> {
+  platform: PlatformId;
+  credentialFields: readonly CredentialField[];
   parseCredentials(raw: unknown): Credentials;
-  trackParcel(trackingId: string, credentials: Credentials, fetchFn: FetchFn): Promise<TrackingResult>;
+  trackParcel(trackingId: string, credentials: Credentials, ctx: TrackContext): Promise<TrackingResult>;
   /** Maps a raw carrier status to ours; null when unknown (keep previous status). */
   normalizeStatus(raw: string): ShippingStatus | null;
 }

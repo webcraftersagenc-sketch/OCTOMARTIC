@@ -32,7 +32,8 @@ export const callOutcomeV = v.union(
 
 export const deliveryTypeV = v.union(v.literal('home'), v.literal('stopdesk'));
 export const localeV = v.union(v.literal('ar'), v.literal('fr'), v.literal('en'));
-export const carrierV = v.literal('yalidine');
+/** A delivery company id from shared/carriers/catalog.ts; checked with isCarrierId in each function. */
+export const carrierV = v.string();
 export const orderSourceV = v.union(
   v.literal('shopify'),
   v.literal('google_sheets'),

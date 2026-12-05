@@ -52,7 +52,8 @@ Webhooks (`orders/create`, `orders/updated`, `fulfillments/create`, `app/uninsta
 ## Structure
 
 - `src/` React app: `features/*` (one folder per page), `components/`, `i18n/locales/` (ar, fr, en)
-- `convex/` schema and backend: orders, Shopify OAuth + webhooks, tracking (Yalidine), team, stats, crons
+- `convex/` schema and backend: orders, Shopify OAuth + webhooks, tracking, team, stats, crons
+- `shared/carriers/` delivery companies: `catalog.ts` lists ~97 Algerian companies, each on one of 6 API platforms (`platforms/`: Yalidine, EcoTrack, Procolis, NOEST, Maystro, ZR Express). A new company on a supported platform is one line in the catalog.
 - `shared/` pure TypeScript used by both, with tests: phone, wilayas, statuses, scheduling, crypto, Shopify mapping, carriers
 - `src/config/brand.ts` brand name, and `src/config/plans.ts` pricing: **edit these before launch**
 

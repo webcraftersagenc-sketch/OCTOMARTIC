@@ -15,7 +15,8 @@ import { Sheet } from '@/components/ui/sheet';
 import { useMe } from '@/hooks/useMe';
 import { useNow } from '@/hooks/useNow';
 import { errorCode } from '@/lib/errors';
-import { errorLabel, formatDateTime, formatDzd, toLocalInput, wilayaLabel } from '@/lib/format';
+import { CARRIER_CATALOG } from '@shared/carriers/catalog';
+import { carrierName, errorLabel, formatDateTime, formatDzd, toLocalInput, wilayaLabel } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 const OUTCOME_STYLE: Record<CallOutcome, string> = {
@@ -318,12 +319,18 @@ function ShipmentBox({ orderId, shipment }: { orderId: Id<'orders'>; shipment: O
   const refresh = useMutation(api.tracking.refresh);
   const [trackingId, setTrackingId] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const accounts = useQuery(api.carrierAccounts.list);
+  const connected = (accounts ?? []).filter((a) => a.status === 'active').map((a) => a.carrier);
+  const [picked, setPicked] = useState<string | null>(null);
+  // Default to the first connected company; the merchant can pick any company in the catalog.
+  const carrier = picked ?? connected[0] ?? 'yalidine';
 
   return (
     <section className="rounded-xl border p-4">
       <h3 className="mb-3 font-semibold">{t('call.shipment')}</h3>
       {shipment ? (
         <div className="flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-muted-foreground" dir="ltr">{carrierName(shipment.carrier)}</span>
           <span className="font-mono" dir="ltr">{shipment.trackingId}</span>
           <ShippingBadge status={shipment.status} />
           {shipment.rawStatus ? <span className="text-muted-foreground">({shipment.rawStatus})</span> : null}
@@ -340,7 +347,7 @@ function ShipmentBox({ orderId, shipment }: { orderId: Id<'orders'>; shipment: O
             e.preventDefault();
             setError(null);
             try {
-              await addTracking({ orderId, carrier: 'yalidine', trackingId });
+              await addTracking({ orderId, carrier, trackingId });
               setTrackingId('');
             } catch (err) {
               setError(errorCode(err));
@@ -348,8 +355,23 @@ function ShipmentBox({ orderId, shipment }: { orderId: Id<'orders'>; shipment: O
           }}
         >
           <Input dir="ltr" placeholder={t('call.trackingNumber')} value={trackingId} onChange={(e) => setTrackingId(e.target.value)} className="w-56" />
-          <Select defaultValue="yalidine" className="w-36" aria-label={t('orders.carrier')}>
-            <option value="yalidine">Yalidine</option>
+          <Select value={carrier} onChange={(e) => setPicked(e.target.value)} className="w-48" aria-label={t('orders.carrier')} dir="ltr">
+            {connected.length > 0 ? (
+              <optgroup label={t('deliveryX.connected')}>
+                {connected.map((id) => (
+                  <option key={id} value={id}>
+                    {carrierName(id)}
+                  </option>
+                ))}
+              </optgroup>
+            ) : null}
+            <optgroup label={t('deliveryX.all')}>
+              {CARRIER_CATALOG.filter((c) => !connected.includes(c.id)).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </optgroup>
           </Select>
           <Button type="submit">{t('call.addTracking')}</Button>
           <div className="w-full">

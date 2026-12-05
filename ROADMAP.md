@@ -20,7 +20,7 @@ Stack: Vite + React + TypeScript, Convex, Convex Auth, Tailwind + shadcn/ui, Zod
 - [x] Confirmation queue with filters (status, wilaya, agent), real-time
 - [x] Call screen: confirm / cancel / postpone / no answer / edit address & quantity
 - [x] Call attempt log, max attempts, full edit audit log
-- [x] Tracking: Yalidine adapter, tracking ID manual or from Shopify fulfillments
+- [x] Tracking: ~97 carriers on 6 platforms (Yalidine, EcoTrack, Procolis, NOEST, Maystro, ZR); tracking ID manual or from Shopify fulfillments
 - [x] Polling with backoff, normalized shipping statuses
 
 ## M2 — Team & call center

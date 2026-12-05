@@ -1,3 +1,4 @@
+import { carrierInfo } from '@shared/carriers/catalog';
 import { wilayaName } from '@shared/wilayas';
 import i18n, { isLocale } from '@/i18n';
 
@@ -24,4 +25,9 @@ export function wilayaLabel(code: number | undefined, lang: string): string {
 export function toLocalInput(ts: number): string {
   const d = new Date(ts - new Date(ts).getTimezoneOffset() * 60_000);
   return d.toISOString().slice(0, 16);
+}
+
+/** Display name of a delivery company id from the catalog. */
+export function carrierName(id: string): string {
+  return carrierInfo(id)?.name ?? id;
 }
