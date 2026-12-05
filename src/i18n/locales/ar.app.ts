@@ -37,6 +37,9 @@ export const arApp = {
     PASSWORD_TOO_LONG: 'كلمة المرور طويلة جداً.',
     RATE_LIMITED: 'محاولات كثيرة. انتظر قليلاً ثم حاول.',
     OTHER_ERROR: 'تعذّر الاتصال بالخادم.',
+    passwordMismatch: 'كلمتا المرور غير متطابقتين.',
+    PASSWORD_HAS_SURROUNDING_WHITESPACE: 'لا يمكن أن تبدأ كلمة المرور أو تنتهي بمسافة.',
+    NOT_LOGGED_IN: 'انتهت الجلسة. سجّل الدخول من جديد.',
   },
   statuses: {
     confirmation: { new: 'جديدة', pending: 'قيد المعالجة', confirmed: 'مؤكدة', cancelled: 'ملغاة', no_answer: 'لم يرد', postponed: 'مؤجلة' },

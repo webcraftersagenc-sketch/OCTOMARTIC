@@ -39,6 +39,9 @@ export const frApp: typeof arApp = {
     PASSWORD_TOO_LONG: 'Mot de passe trop long.',
     RATE_LIMITED: 'Trop de tentatives. Patientez un peu.',
     OTHER_ERROR: 'Impossible de joindre le serveur.',
+    passwordMismatch: 'Les mots de passe ne correspondent pas.',
+    PASSWORD_HAS_SURROUNDING_WHITESPACE: 'Le mot de passe ne peut pas commencer ou finir par un espace.',
+    NOT_LOGGED_IN: 'Session expirée. Reconnectez-vous.',
   },
   statuses: {
     confirmation: { new: 'Nouvelle', pending: 'En cours', confirmed: 'Confirmée', cancelled: 'Annulée', no_answer: 'Sans réponse', postponed: 'Reportée' },
