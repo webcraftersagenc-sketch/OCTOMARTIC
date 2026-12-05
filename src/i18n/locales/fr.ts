@@ -45,6 +45,7 @@ export const fr: Messages = {
     haveAccount: 'Déjà un compte ?',
     signInHere: 'Connectez-vous',
     showPassword: 'Afficher le mot de passe',
+    hidePassword: 'Masquer le mot de passe',
     heroTitle: 'Tout votre business au même endroit',
     heroSubtitle: 'Connectez vos boutiques et transporteurs, confirmez vos commandes plus vite.',
     errors: {

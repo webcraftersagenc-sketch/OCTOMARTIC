@@ -6,12 +6,10 @@ import { useSignInWithUsernamePassword } from '@convex-dev/auth/methods/username
 import { api } from '@convex/_generated/api';
 import { signInSchema } from '@shared/schemas/auth';
 import { ErrorText } from '@/components/data/ErrorText';
-import { Button } from '@/components/ui/button';
-import { Input, PasswordInput } from '@/components/ui/input';
+import { EnvelopeSimple, Lock } from '@phosphor-icons/react';
 import { errorCode } from '@/lib/errors';
 import { AuthLayout } from './AuthLayout';
-import { FieldError } from './FieldError';
-import { StoreField } from './StoreField';
+import { IconField, StoreField, SubmitButton } from './fields';
 import { useZodForm } from './useZodForm';
 
 export function LoginPage() {
@@ -45,24 +43,14 @@ export function LoginPage() {
   return (
     <AuthLayout title={t('auth.signIn')}>
       <form noValidate onSubmit={onSubmit} className="grid gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="email" className="text-sm font-medium">{t('auth.email')}</label>
-          <Input id="email" name="email" type="email" autoComplete="email" dir="ltr" aria-invalid={errors.email ? true : undefined} />
-          <FieldError code={errors.email} />
-        </div>
+        <IconField name="email" type="email" icon={EnvelopeSimple} label={t('auth.email')} autoComplete="email" error={errors.email} />
         <StoreField error={errors.store} />
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="password" className="text-sm font-medium">{t('auth.password')}</label>
-          <PasswordInput id="password" name="password" autoComplete="current-password" />
-          <FieldError code={errors.password} />
-        </div>
+        <IconField name="password" type="password" icon={Lock} label={t('auth.password')} autoComplete="current-password" error={errors.password} />
         <ErrorText code={serverError} />
-        <Button type="submit" size="lg" variant="outline" className="border-2 border-primary" disabled={pending}>
-          {t('auth.signIn')}
-        </Button>
-        <p className="text-sm">
+        <SubmitButton disabled={pending}>{t('auth.signIn')}</SubmitButton>
+        <p className="text-center text-sm">
           {t('auth.noAccount')}{' '}
-          <Link to="/signup" state={location.state} className="font-medium underline">{t('auth.signUpHere')}</Link>
+          <Link to="/signup" state={location.state} className="font-semibold text-primary hover:underline">{t('auth.signUpHere')}</Link>
         </p>
       </form>
     </AuthLayout>

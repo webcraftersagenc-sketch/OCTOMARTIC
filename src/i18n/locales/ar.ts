@@ -44,6 +44,7 @@ export const ar = {
     haveAccount: 'لديك حساب؟',
     signInHere: 'سجّل دخولك',
     showPassword: 'إظهار كلمة المرور',
+    hidePassword: 'إخفاء كلمة المرور',
     heroTitle: 'كل تجارتك في مكان واحد',
     heroSubtitle: 'اربط متاجرك وشركات التوصيل، وأكّد طلبياتك بسرعة.',
     errors: {

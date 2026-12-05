@@ -7,12 +7,11 @@ import { api } from '@convex/_generated/api';
 import { signUpSchema } from '@shared/schemas/auth';
 import { ErrorText } from '@/components/data/ErrorText';
 import { PageLoader } from '@/components/data/PageLoader';
-import { Button } from '@/components/ui/button';
 import { useMe } from '@/hooks/useMe';
 import { errorCode } from '@/lib/errors';
 import { AuthLayout } from './AuthLayout';
-import { PhoneField, TextField } from './SignupPage';
-import { StoreField } from './StoreField';
+import { StoreField, SubmitButton } from './fields';
+import { NameFields, PhoneField } from './SignupPage';
 import { useZodForm } from './useZodForm';
 
 const onboardingSchema = z.object({
@@ -50,14 +49,11 @@ export function OnboardingPage() {
     <AuthLayout title={t('onboarding.title')}>
       <p className="-mt-3 mb-5 text-center text-sm text-muted-foreground">{t('onboarding.subtitle')}</p>
       <form noValidate onSubmit={onSubmit} className="grid gap-4">
-        <div className="grid grid-cols-2 gap-3">
-          <TextField name="firstName" label={t('auth.firstName')} autoComplete="given-name" error={errors.firstName} />
-          <TextField name="lastName" label={t('auth.lastName')} autoComplete="family-name" error={errors.lastName} />
-        </div>
+        <NameFields errors={errors} />
         <PhoneField error={errors.phone} />
         <StoreField error={errors.store} />
         <ErrorText code={serverError} />
-        <Button type="submit" size="lg">{t('onboarding.submit')}</Button>
+        <SubmitButton>{t('onboarding.submit')}</SubmitButton>
       </form>
     </AuthLayout>
   );

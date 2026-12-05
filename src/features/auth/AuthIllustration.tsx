@@ -1,21 +1,22 @@
-import { FileSpreadsheet, Package, ShoppingBag, Store, Truck, Zap } from 'lucide-react';
+import { EnvelopeSimple, FileText, Lightning, Package, Storefront, Truck } from '@phosphor-icons/react';
 import { useTranslation } from 'react-i18next';
-import { BRAND } from '@/config/brand';
 
-const ORBIT = [ShoppingBag, FileSpreadsheet, Store, Truck, Package, Zap];
+/** Order sources and carriers orbiting the platform, on a glowing podium. */
+const ORBIT = [EnvelopeSimple, FileText, Storefront, Truck, Package, Lightning];
 
-/** Hub-and-spokes illustration: stores and carriers connected to one platform. */
 export function AuthIllustration() {
   const { t } = useTranslation();
   return (
-    <div className="relative hidden flex-col items-center justify-center overflow-hidden bg-primary/5 p-10 lg:flex">
-      <div className="pointer-events-none absolute -start-20 -top-20 size-72 rounded-full bg-primary/15" />
-      <div className="pointer-events-none absolute -bottom-24 -start-10 size-80 rounded-full bg-primary/10" />
-      <div className="relative size-80">
-        <div className="absolute inset-8 rounded-full border-2 border-dashed border-primary/30" />
+    <div aria-hidden="true" className="relative hidden flex-col items-center justify-center py-10 lg:flex">
+      {/* Dotted world */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle,oklch(0.6_0.15_295/0.3)_1.3px,transparent_1.7px)] [background-size:13px_13px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_70%)]" />
+
+      <div className="relative size-[22rem]">
+        <div className="absolute inset-[6%] rounded-full border-2 border-primary/35 shadow-[0_0_40px_-10px_oklch(0.52_0.24_290/0.5)]" />
+        {/* Hub */}
         <div className="absolute inset-0 grid place-items-center">
-          <span className="grid size-28 place-items-center rounded-3xl bg-primary text-5xl font-black text-primary-foreground shadow-xl">
-            {BRAND.name.charAt(0)}
+          <span className="grid size-40 place-items-center rounded-[2.25rem] bg-gradient-to-br from-fuchsia-500 via-primary to-indigo-700 shadow-[0_25px_60px_-15px_oklch(0.52_0.24_290/0.7)] ring-8 ring-white/60 dark:ring-white/10">
+            <img src="/brand/mark-128.png" alt="" className="size-28 drop-shadow-xl brightness-0 invert" />
           </span>
         </div>
         {ORBIT.map((Icon, i) => {
@@ -23,17 +24,25 @@ export function AuthIllustration() {
           return (
             <span
               key={i}
-              className="absolute grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-primary/30 bg-background text-primary shadow"
-              style={{ left: `${50 + 45 * Math.cos(angle)}%`, top: `${50 + 45 * Math.sin(angle)}%` }}
+              className="absolute grid size-[4.5rem] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-primary shadow-[0_12px_30px_-10px_oklch(0.52_0.24_290/0.55)] ring-4 ring-white backdrop-blur dark:bg-white/10 dark:ring-white/10"
+              style={{ left: `${50 + 44 * Math.cos(angle)}%`, top: `${50 + 44 * Math.sin(angle)}%` }}
             >
-              <Icon className="size-6" />
+              <Icon weight="duotone" className="size-8" />
             </span>
           );
         })}
+        <span className="absolute top-[20%] start-[18%] size-3 rounded-full bg-primary/60" />
+        <span className="absolute bottom-[22%] end-[14%] size-3 rounded-full bg-primary/60" />
       </div>
-      <p className="relative mt-10 text-4xl font-black text-sidebar">{BRAND.name}</p>
-      <p className="relative mt-2 text-center text-lg font-semibold text-primary">{t('auth.heroTitle')}</p>
-      <p className="relative mt-1 max-w-sm text-center text-sm text-muted-foreground">{t('auth.heroSubtitle')}</p>
+
+      {/* Podium */}
+      <div className="relative mt-6 h-16 w-80">
+        <div className="absolute inset-x-6 top-0 h-10 rounded-[50%] bg-gradient-to-b from-white to-primary/25 shadow-[0_0_30px_oklch(0.52_0.24_290/0.35)] dark:from-white/20" />
+        <div className="absolute inset-x-0 top-5 h-11 -z-10 rounded-[50%] bg-gradient-to-b from-primary/20 to-primary/40" />
+      </div>
+
+      <p className="relative mt-6 text-center text-xl font-bold text-ink dark:text-white">{t('auth.heroTitle')}</p>
+      <p className="relative mt-1 max-w-sm text-center text-muted-foreground">{t('auth.heroSubtitle')}</p>
     </div>
   );
 }
