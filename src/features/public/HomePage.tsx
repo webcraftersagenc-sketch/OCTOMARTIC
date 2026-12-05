@@ -33,9 +33,9 @@ export function HomePage() {
             </div>
             <dl className="mt-10 grid grid-cols-3 gap-4 text-center">
               {[
-                ['+1000', t('landing.statsOrders')],
-                ['−70%', t('landing.statsTime')],
+                ['+90', t('landing.statsCarriers')],
                 ['58', t('landing.statsWilayas')],
+                ['10', t('landing.statsTrial')],
               ].map(([v, l]) => (
                 <div key={l} className="rounded-xl border bg-background p-3">
                   <dt className="text-2xl font-bold text-primary" dir="ltr">

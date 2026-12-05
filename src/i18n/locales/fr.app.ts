@@ -63,6 +63,11 @@ export const frApp: typeof arApp = {
     alert: { returned: 'Commande retournée', failed: 'Échec de livraison', stalled: 'Commande bloquée (perdue ?)' },
   },
   call: {
+    duplicateOf: 'Doublon possible : ce numéro a déjà une commande ouverte {{name}}',
+    blockedNumber: 'Numéro bloqué : ce client est sur la liste noire',
+    block: 'Bloquer ce numéro',
+    unblock: 'Débloquer',
+    openOther: 'Ouvrir',
     title: 'Commande {{name}}',
     close: 'Fermer',
     callCustomer: 'Appeler',
@@ -103,6 +108,8 @@ export const frApp: typeof arApp = {
     },
   },
   ordersX: {
+    flagDuplicate: 'Doublon',
+    flagBlocked: 'Bloqué',
     all: 'Toutes',
     queue: "File d'appels",
     mine: 'Mes commandes',
@@ -189,11 +196,12 @@ export const frApp: typeof arApp = {
     statsOrders: 'commandes gérées par jour',
     statsTime: 'de temps gagné',
     statsCarriers: 'transporteurs',
+    statsTrial: "jours d'essai gratuit",
     statsWilayas: 'wilayas couvertes',
     sections: {
       orders: {
         title: 'Gérez toutes vos commandes',
-        points: ['Import automatique depuis Shopify, Google Sheets et Facebook Leads', "File d'appels triée par priorité", 'Historique de chaque tentative et modification', 'Répartition manuelle ou automatique'],
+        points: ['Import automatique depuis Shopify (Google Sheets et Facebook Leads bientôt)', "File d'appels triée par priorité", 'Historique de chaque tentative et modification', 'Répartition manuelle ou automatique'],
       },
       returns: {
         title: 'Réduisez les retours',
@@ -201,7 +209,7 @@ export const frApp: typeof arApp = {
       },
       tracking: {
         title: 'Suivi en temps réel',
-        points: ['Toutes les livraisons de tous les transporteurs dans un tableau', 'Alertes pour les retours et commandes bloquées', 'SMS automatique quand la commande part en livraison'],
+        points: ['Toutes les livraisons de tous les transporteurs dans un tableau', 'Alertes pour les retours et commandes bloquées', 'Plus de 90 sociétés de livraison algériennes'],
       },
       team: {
         title: 'Une équipe organisée',

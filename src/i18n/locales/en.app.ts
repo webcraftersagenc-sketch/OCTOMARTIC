@@ -63,6 +63,11 @@ export const enApp: typeof arApp = {
     alert: { returned: 'Order returned', failed: 'Delivery failed', stalled: 'Order stalled (lost?)' },
   },
   call: {
+    duplicateOf: 'Possible duplicate: this number already has an open order {{name}}',
+    blockedNumber: 'Blocked number: this customer is on the block list',
+    block: 'Block this number',
+    unblock: 'Unblock',
+    openOther: 'Open',
     title: 'Order {{name}}',
     close: 'Close',
     callCustomer: 'Call',
@@ -103,6 +108,8 @@ export const enApp: typeof arApp = {
     },
   },
   ordersX: {
+    flagDuplicate: 'Duplicate',
+    flagBlocked: 'Blocked',
     all: 'All',
     queue: 'Call queue',
     mine: 'My orders',
@@ -189,11 +196,12 @@ export const enApp: typeof arApp = {
     statsOrders: 'orders handled daily',
     statsTime: 'less time on repetitive work',
     statsCarriers: 'carriers',
+    statsTrial: 'days free trial',
     statsWilayas: 'wilayas covered',
     sections: {
       orders: {
         title: 'Manage every order professionally',
-        points: ['Automatic import from Shopify, Google Sheets and Facebook Leads', 'A call queue sorted by priority', 'Full log of every attempt and change', 'Manual or automatic distribution to your team'],
+        points: ['Automatic import from Shopify (Google Sheets and Facebook Leads soon)', 'A call queue sorted by priority', 'Full log of every attempt and change', 'Manual or automatic distribution to your team'],
       },
       returns: {
         title: 'Cut returns',
@@ -201,7 +209,7 @@ export const enApp: typeof arApp = {
       },
       tracking: {
         title: 'Real-time tracking',
-        points: ['Every shipment from every carrier in one table', 'Alerts for returned and stalled orders', 'Automatic SMS when an order is out for delivery'],
+        points: ['Every shipment from every carrier in one table', 'Alerts for returned and stalled orders', '90+ Algerian delivery companies supported'],
       },
       team: {
         title: 'An organized team',

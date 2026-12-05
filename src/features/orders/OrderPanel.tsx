@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { MessageCircle, Phone, RefreshCw } from 'lucide-react';
 import { useMutation, useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { api } from '@convex/_generated/api';
 import type { Id } from '@convex/_generated/dataModel';
 import { CALL_OUTCOMES, type CallOutcome, type DeliveryType } from '@shared/statuses';
@@ -44,7 +45,10 @@ function PanelBody({ data }: { data: OrderDetail }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const me = useMe();
-  const { order, calls, events, shipment, customer, lock } = data;
+  const { order, calls, events, shipment, customer, lock, duplicateOf } = data;
+  const [, setParams] = useSearchParams();
+  const setBlocked = useMutation(api.orders.mutations.setCustomerBlocked);
+  const isManager = me?.role === 'owner' || me?.role === 'manager';
   const now = useNow(15_000);
   const lockedByName = lock && lock.until > now && lock.userId !== me?.user._id ? lock.name : null;
   const claim = useMutation(api.orders.mutations.claim);
@@ -74,6 +78,15 @@ function PanelBody({ data }: { data: OrderDetail }) {
         </span>
         <span className="ms-auto text-sm font-medium">{t('call.attempts', { count: order.callAttempts, max })}</span>
       </div>
+      {duplicateOf ? (
+        <p className="flex items-center justify-between gap-3 rounded-md bg-orange-100 px-3 py-2 text-sm text-orange-900">
+          {t('call.duplicateOf', { name: duplicateOf.externalName })}
+          <button type="button" className="font-semibold underline" onClick={() => setParams((p) => { p.set('order', duplicateOf._id); return p; }, { replace: true })}>
+            {t('call.openOther')}
+          </button>
+        </p>
+      ) : null}
+      {customer?.blocked ? <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">{t('call.blockedNumber')}</p> : null}
       {lockedByName ? <p className="rounded-md bg-amber-100 px-3 py-2 text-sm text-amber-900">{t('call.lockedBy', { name: lockedByName })}</p> : null}
 
       <section className="rounded-xl border p-4">
@@ -101,6 +114,11 @@ function PanelBody({ data }: { data: OrderDetail }) {
             {t('call.customerHistory', { orders: customer.ordersCount, delivered: customer.deliveredCount, returned: customer.returnedCount })}
             {returnRate >= 0.3 ? ` · ${t('call.riskHigh')}` : ''}
           </p>
+        ) : null}
+        {customer && isManager ? (
+          <Button size="sm" variant="outline" className={cn('mt-3', !customer.blocked && 'text-destructive')} onClick={() => void setBlocked({ orderId: order._id, blocked: !customer.blocked })}>
+            {customer.blocked ? t('call.unblock') : t('call.block')}
+          </Button>
         ) : null}
       </section>
 

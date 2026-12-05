@@ -65,7 +65,13 @@ export function OrdersPage() {
     {
       key: 'name',
       header: t('orders.fullName'),
-      cell: (o) => <span className="font-medium">{o.customer.name}</span>,
+      cell: (o) => (
+        <span className="inline-flex items-center gap-1.5 font-medium">
+          {o.customer.name}
+          {o.flags?.includes('blocked') ? <span className="rounded bg-destructive/15 px-1.5 text-[10px] font-semibold text-destructive">{t('ordersX.flagBlocked')}</span> : null}
+          {o.flags?.includes('duplicate') ? <span className="rounded bg-orange-100 px-1.5 text-[10px] font-semibold text-orange-800">{t('ordersX.flagDuplicate')}</span> : null}
+        </span>
+      ),
     },
     {
       key: 'phone',

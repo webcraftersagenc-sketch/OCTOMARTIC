@@ -113,8 +113,10 @@ export const get = query({
       }
       return names.get(id) ?? null;
     };
+    const duplicate = order.duplicateOf ? await ctx.db.get(order.duplicateOf) : null;
     return {
       order,
+      duplicateOf: duplicate && duplicate.merchantId === merchantId ? { _id: duplicate._id, externalName: duplicate.externalName, confirmationStatus: duplicate.confirmationStatus } : null,
       // The client compares lockedUntil with its own clock; queries must not read the wall clock.
       lock: order.lockedBy && order.lockedUntil ? { userId: order.lockedBy, until: order.lockedUntil, name: await nameOf(order.lockedBy) } : null,
       calls: await Promise.all(calls.map(async (c) => ({ ...c, agentName: await nameOf(c.agentId) }))),

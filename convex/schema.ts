@@ -160,6 +160,9 @@ export default defineSchema({
     lockedBy: v.optional(v.id('users')),
     lockedUntil: v.optional(v.number()),
     assignedTo: v.optional(v.id('users')),
+    /** Risk flags set at ingestion: same phone has another open order, or the number is blocked. */
+    flags: v.optional(v.array(v.union(v.literal('duplicate'), v.literal('blocked')))),
+    duplicateOf: v.optional(v.id('orders')),
   })
     .index('by_merchant', ['merchantId'])
     .index('by_merchant_external', ['merchantId', 'source', 'externalId'])

@@ -275,3 +275,18 @@ export const distribute = mutation({
     return { assigned: i };
   },
 });
+
+/** Adds or removes the order's customer from the block list (managers). Future orders get the 'blocked' flag. */
+export const setCustomerBlocked = mutation({
+  args: { orderId: v.id('orders'), blocked: v.boolean() },
+  handler: async (ctx, args) => {
+    const { merchantId, userId } = await requireMember(ctx, 'manager');
+    const order = await getOwned(ctx, merchantId, args.orderId);
+    if (!order.customerId) throw appError('INVALID_INPUT', 'phone_invalid');
+    await ctx.db.patch(order.customerId, { blocked: args.blocked });
+    const flags = (order.flags ?? []).filter((f) => f !== 'blocked');
+    await ctx.db.patch(order._id, { flags: args.blocked ? [...flags, 'blocked'] : flags });
+    await logEvent(ctx, order, userId, args.blocked ? 'customer_blocked' : 'customer_unblocked', {});
+    return null;
+  },
+});

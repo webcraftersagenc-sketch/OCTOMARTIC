@@ -188,5 +188,19 @@ check('returned shipment raises alert', alerts.some((a) => a.type === 'returned'
 const stats = await owner.client.query(api.stats.summary, { from: 0, to: Date.now() + 1000 });
 check('stats count orders and rates', stats.total === 3 && stats.confirmation.confirmed === 3 && stats.deliveryRate === 0.5, stats);
 
+// ---------------------------------------------------------------- duplicates & block list (second merchant, keeps stats above intact)
+const dupArgs = { customerName: 'Nadia', phone: '0661445566', wilayaCode: 16, addressLine: 'Alger', deliveryType: 'home', product: 'Robe', quantity: 1, unitPrice: 4000, shippingFee: 500 };
+const firstDup = await other.client.mutation(api.orders.mutations.createManual, dupArgs);
+let dupDetail = await other.client.query(api.orders.queries.get, { orderId: firstDup });
+check('first order from a number is not flagged', !dupDetail.order.flags?.length, dupDetail.order.flags);
+const secondDup = await other.client.mutation(api.orders.mutations.createManual, { ...dupArgs, phone: '+213661445566' });
+dupDetail = await other.client.query(api.orders.queries.get, { orderId: secondDup });
+check('second open order from same number flagged duplicate', dupDetail.order.flags?.includes('duplicate') && dupDetail.duplicateOf?._id === firstDup, dupDetail.order.flags);
+await other.client.mutation(api.orders.mutations.setCustomerBlocked, { orderId: secondDup, blocked: true });
+const thirdDup = await other.client.mutation(api.orders.mutations.createManual, dupArgs);
+dupDetail = await other.client.query(api.orders.queries.get, { orderId: thirdDup });
+check('orders from a blocked number are flagged blocked', dupDetail.order.flags?.includes('blocked') && dupDetail.customer?.blocked === true, dupDetail.order.flags);
+await expectError('owner of another store cannot block', owner.client.mutation(api.orders.mutations.setCustomerBlocked, { orderId: thirdDup, blocked: false }), 'NOT_FOUND');
+
 console.log(failures === 0 ? '\nALL CHECKS PASSED' : `\n${failures} CHECK(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);

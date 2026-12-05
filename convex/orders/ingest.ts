@@ -51,6 +51,28 @@ async function upsertCustomer(ctx: MutationCtx, merchantId: Id<'merchants'>, pho
   });
 }
 
+const OPEN_STATUSES = new Set(['new', 'pending', 'no_answer', 'postponed']);
+const DUPLICATE_WINDOW_MS = 7 * 86_400_000;
+
+/** Duplicate: same phone has another open order from the last 7 days. Blocked: customer is on the block list. */
+async function riskFor(ctx: MutationCtx, merchantId: Id<'merchants'>, phone: string) {
+  const flags: ('duplicate' | 'blocked')[] = [];
+  const since = Date.now() - DUPLICATE_WINDOW_MS;
+  const recent = await ctx.db
+    .query('orders')
+    .withIndex('by_merchant_phone', (q) => q.eq('merchantId', merchantId).eq('customer.phone', phone))
+    .order('desc')
+    .take(20);
+  const dup = recent.find((o) => o._creationTime >= since && OPEN_STATUSES.has(o.confirmationStatus));
+  if (dup) flags.push('duplicate');
+  const customer = await ctx.db
+    .query('customers')
+    .withIndex('by_merchant_phone', (q) => q.eq('merchantId', merchantId).eq('phone', phone))
+    .unique();
+  if (customer?.blocked) flags.push('blocked');
+  return { flags, duplicateOf: dup?._id };
+}
+
 export type IngestResult = { status: 'created' | 'updated' | 'stale' | 'kept_local_edits'; orderId: Id<'orders'> };
 
 /**
@@ -96,6 +118,7 @@ export async function ingestOrderDraft(
     return { status: 'updated', orderId: existing._id };
   }
 
+  const risk = phone.ok ? await riskFor(ctx, merchantId, phone.e164) : { flags: [], duplicateOf: undefined };
   const customerId = phone.ok ? await upsertCustomer(ctx, merchantId, phone.e164, draft.customerName) : undefined;
   const orderId = await ctx.db.insert('orders', {
     merchantId,
@@ -108,6 +131,8 @@ export async function ingestOrderDraft(
     shippingStatus: 'not_shipped',
     callAttempts: 0,
     nextCallAt: Date.now(),
+    ...(risk.flags.length > 0 ? { flags: risk.flags } : {}),
+    ...(risk.duplicateOf ? { duplicateOf: risk.duplicateOf } : {}),
   });
   await ctx.db.insert('orderEvents', { merchantId, orderId, actorId: args.actorId, type: 'created', data: JSON.stringify({ source }) });
   const merchant = await ctx.db.get(merchantId);
