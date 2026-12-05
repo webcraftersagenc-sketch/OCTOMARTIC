@@ -1,5 +1,7 @@
 export const arApp = {
   errors: {
+    import_unsupported: 'استيراد الطرود متاح حالياً لشركات منصة EcoTrack.',
+    carrier_unreachable: 'تعذّر الاتصال بشركة التوصيل. حاول بعد قليل.',
     upload_unsupported: 'الإرسال التلقائي متاح حالياً لشركات منصة Yalidine وEcoTrack فقط.',
     commune_required: 'أضف البلدية للطلبية قبل الإرسال لشركة التوصيل.',
     origin_required: 'اختر ولاية الانطلاق (المخزن) أولاً.',
@@ -77,7 +79,7 @@ export const arApp = {
     outcome: { confirmed: 'تأكيد', cancelled: 'إلغاء', no_answer: 'لم يرد', postponed: 'تأجيل', busy: 'مشغول', wrong_number: 'رقم خاطئ' },
     delivery: { home: 'للمنزل', stopdesk: 'مكتب (Stop desk)' },
     role: { owner: 'مالك', manager: 'مدير', agent: 'موظف تأكيد' },
-    source: { shopify: 'Shopify', google_sheets: 'Google Sheets', facebook_leads: 'Facebook Leads', manual: 'يدوي' },
+    source: { shopify: 'Shopify', google_sheets: 'Google Sheets', facebook_leads: 'Facebook Leads', manual: 'يدوي', carrier: 'شركة التوصيل' },
     alert: { returned: 'طلبية مرتجعة', failed: 'فشل التوصيل', stalled: 'طلبية متوقفة (ضائعة؟)' },
   },
   call: {
@@ -260,12 +262,20 @@ export const arApp = {
     viewOnly: 'العرض فقط: تعديل المخزون للمالك والمدير.',
   },
   upload: {
+    pickCommune: 'اختر البلدية كما هي مكتوبة لدى {{carrier}}:',
     sendTo: 'إرسال إلى {{carrier}}',
     sending: 'جارٍ الإرسال…',
     sent: 'تم الإنشاء لدى {{carrier}}: {{tracking}}',
     origin: 'ولاية الانطلاق (المخزن)',
     saveOrigin: 'حفظ',
     or: 'أو أضف رقم التتبع يدوياً:',
+  },
+  importX: {
+    run: 'استيراد طرودي من {{name}}',
+    running: 'جارٍ الاستيراد…',
+    result: 'تم العثور على {{found}} طرد: {{created}} جديد و{{updated}} حالة محدّثة. تجدها في الطلبيات والتتبع.',
+    auto: 'يتم الاستيراد تلقائياً بعد الربط ثم كل ساعتين.',
+    tokenOnly: 'شركات منصة EcoTrack تحتاج API Token فقط، بدون API ID.',
   },
   labels: {
     title: 'طباعة الملصقات',

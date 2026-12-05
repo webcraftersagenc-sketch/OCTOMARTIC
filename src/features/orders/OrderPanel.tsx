@@ -421,17 +421,20 @@ function UploadBox({ orderId, carrier }: { orderId: Id<'orders'>; carrier: strin
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [origin, setOrigin] = useState<number | undefined>(me?.merchant?.settings.originWilayaCode);
+  const [communes, setCommunes] = useState<string[] | null>(null);
+  const [commune, setCommune] = useState('');
 
-  const run = async () => {
+  const run = async (pickedCommune?: string) => {
     setBusy(true);
     setError(null);
     setMessage(null);
     try {
-      const res = await send({ orderId, carrier });
+      const res = await send({ orderId, carrier, commune: pickedCommune });
       if (!res.ok) {
         setError(res.error);
         setMessage(res.message ?? null);
-      }
+        setCommunes(res.communes ?? null);
+      } else setCommunes(null);
     } catch (err) {
       setError(errorCode(err));
     } finally {
@@ -441,7 +444,7 @@ function UploadBox({ orderId, carrier }: { orderId: Id<'orders'>; carrier: strin
 
   return (
     <div className="mb-3 grid gap-2 rounded-lg bg-primary/5 p-3">
-      <Button type="button" onClick={run} disabled={busy} className="justify-self-start">
+      <Button type="button" onClick={() => void run()} disabled={busy} className="justify-self-start">
         <Send /> {busy ? t('upload.sending') : t('upload.sendTo', { carrier: carrierName(carrier) })}
       </Button>
       {error === 'origin_required' ? (
@@ -463,7 +466,25 @@ function UploadBox({ orderId, carrier }: { orderId: Id<'orders'>; carrier: strin
           </Button>
         </div>
       ) : null}
-      <ErrorText code={error === 'origin_required' ? null : error} />
+      {error === 'commune_not_found' && communes ? (
+        <div className="grid gap-2 text-sm">
+          <p>{t('upload.pickCommune', { carrier: carrierName(carrier) })}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select value={commune} onChange={(e) => setCommune(e.target.value)} className="h-9 w-56" aria-label={t('orders.commune')} dir="ltr">
+              <option value="">—</option>
+              {communes.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </Select>
+            <Button type="button" size="sm" disabled={!commune || busy} onClick={() => void run(commune)}>
+              <Send /> {t('upload.sendTo', { carrier: carrierName(carrier) })}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+      <ErrorText code={error === 'origin_required' || error === 'commune_not_found' ? null : error} />
       {message ? (
         <p className="text-xs text-destructive" dir="auto">
           {message}

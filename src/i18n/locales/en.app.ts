@@ -2,6 +2,8 @@ import type { arApp } from './ar.app';
 
 export const enApp: typeof arApp = {
   errors: {
+    import_unsupported: 'Parcel import is available for EcoTrack companies.',
+    carrier_unreachable: 'Could not reach the carrier. Try again shortly.',
     upload_unsupported: 'Automatic upload is available for Yalidine and EcoTrack companies only.',
     commune_required: 'Add the commune to the order before sending it.',
     origin_required: 'Choose the wilaya you ship from (warehouse) first.',
@@ -79,7 +81,7 @@ export const enApp: typeof arApp = {
     outcome: { confirmed: 'Confirm', cancelled: 'Cancel', no_answer: 'No answer', postponed: 'Postpone', busy: 'Busy', wrong_number: 'Wrong number' },
     delivery: { home: 'Home', stopdesk: 'Stop desk' },
     role: { owner: 'Owner', manager: 'Manager', agent: 'Agent' },
-    source: { shopify: 'Shopify', google_sheets: 'Google Sheets', facebook_leads: 'Facebook Leads', manual: 'Manual' },
+    source: { shopify: 'Shopify', google_sheets: 'Google Sheets', facebook_leads: 'Facebook Leads', manual: 'Manual', carrier: 'Carrier' },
     alert: { returned: 'Order returned', failed: 'Delivery failed', stalled: 'Order stalled (lost?)' },
   },
   call: {
@@ -262,12 +264,20 @@ export const enApp: typeof arApp = {
     viewOnly: 'View only: the owner and managers can change stock.',
   },
   upload: {
+    pickCommune: 'Pick the commune as {{carrier}} spells it:',
     sendTo: 'Send to {{carrier}}',
     sending: 'Sending…',
     sent: 'Parcel created at {{carrier}}: {{tracking}}',
     origin: 'Ship-from wilaya (warehouse)',
     saveOrigin: 'Save',
     or: 'or add the tracking number manually:',
+  },
+  importX: {
+    run: 'Import my parcels from {{name}}',
+    running: 'Importing…',
+    result: '{{found}} parcels found: {{created}} new, {{updated}} statuses updated. See Orders and Tracking.',
+    auto: 'Import runs automatically after connecting, then every 2 hours.',
+    tokenOnly: 'EcoTrack companies only need the API Token, no API ID.',
   },
   labels: {
     title: 'Shipping labels',

@@ -1,7 +1,7 @@
 import { v } from 'convex/values';
 import { normalizeAlgerianPhone } from '../../shared/phone';
 import type { OrderDraft } from '../../shared/orderDraft';
-import type { Id } from '../_generated/dataModel';
+import type { Doc, Id } from '../_generated/dataModel';
 import { internalMutation, type MutationCtx } from '../_generated/server';
 import { deliveryTypeV, orderSourceV } from '../validators';
 
@@ -81,7 +81,7 @@ export type IngestResult = { status: 'created' | 'updated' | 'stale' | 'kept_loc
  */
 export async function ingestOrderDraft(
   ctx: MutationCtx,
-  args: { merchantId: Id<'merchants'>; source: 'shopify' | 'google_sheets' | 'facebook_leads' | 'manual'; storeId?: Id<'shopifyStores'>; draft: OrderDraft; actorId?: Id<'users'> },
+  args: { merchantId: Id<'merchants'>; source: Doc<'orders'>['source']; storeId?: Id<'shopifyStores'>; draft: OrderDraft; actorId?: Id<'users'> },
 ): Promise<IngestResult> {
   const { merchantId, source, draft } = args;
   const phone = normalizeAlgerianPhone(draft.phoneRaw);

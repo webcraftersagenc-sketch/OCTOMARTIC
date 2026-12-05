@@ -2,7 +2,7 @@ import { v } from 'convex/values';
 import { decryptString } from '../shared/crypto';
 import { getCarrier } from '../shared/carriers/registry';
 import { CarrierError } from '../shared/carriers/types';
-import { canUpload, checkDraft, createParcel, type ParcelDraft } from '../shared/carriers/upload';
+import { canUpload, checkDraft, CommuneNotFoundError, createParcel, type ParcelDraft } from '../shared/carriers/upload';
 import { internal } from './_generated/api';
 import { action, internalMutation, internalQuery } from './_generated/server';
 import { appError, getOwned, requireMember } from './lib/access';
@@ -48,10 +48,12 @@ export const uploadContext = internalQuery({
 });
 
 export const recordUpload = internalMutation({
-  args: { orderId: v.id('orders'), carrier: carrierV, trackingId: v.string() },
+  args: { orderId: v.id('orders'), carrier: carrierV, trackingId: v.string(), communeName: v.optional(v.string()) },
   handler: async (ctx, args) => {
     const { merchantId, userId } = await requireMember(ctx);
     const order = await getOwned(ctx, merchantId, args.orderId);
+    // Keep the carrier's spelling picked by the merchant, so the next parcel matches directly.
+    if (args.communeName) await ctx.db.patch(order._id, { communeName: args.communeName.trim().slice(0, 100) });
     return await insertShipment(ctx, {
       merchantId,
       userId,
@@ -63,20 +65,21 @@ export const recordUpload = internalMutation({
   },
 });
 
-type SendResult = { ok: true; trackingId: string } | { ok: false; error: string; message?: string };
+type SendResult = { ok: true; trackingId: string } | { ok: false; error: string; message?: string; communes?: string[] };
 
 /**
  * Creates the parcel at the delivery company and stores the tracking number it returns.
  * Carrier refusals come back as { ok: false, message } with the carrier's own words.
  */
 export const send = action({
-  args: { orderId: v.id('orders'), carrier: carrierV },
+  args: { orderId: v.id('orders'), carrier: carrierV, commune: v.optional(v.string()) },
   handler: async (ctx, args): Promise<SendResult> => {
     const carrier = getCarrier(args.carrier);
     if (!carrier) return { ok: false, error: 'carrier_unknown' };
     if (!canUpload(carrier.info.platform)) return { ok: false, error: 'upload_unsupported' };
-    const data = await ctx.runQuery(internal.carrierUpload.uploadContext, args);
-    const problem = checkDraft(data.draft);
+    const data = await ctx.runQuery(internal.carrierUpload.uploadContext, { orderId: args.orderId, carrier: args.carrier });
+    if (args.commune) data.draft.communeName = args.commune.trim().slice(0, 100);
+    const problem = checkDraft(data.draft, carrier.info.platform);
     if (problem) return { ok: false, error: problem };
     const draft = data.draft as ParcelDraft;
     if (draft.stopDesk && carrier.info.platform === 'yalidine') return { ok: false, error: 'stopdesk_unsupported' };
@@ -88,6 +91,7 @@ export const send = action({
         fetchFn: fetch,
       });
     } catch (e) {
+      if (e instanceof CommuneNotFoundError) return { ok: false, error: 'commune_not_found', communes: e.options.slice(0, 200) };
       if (e instanceof CarrierError) {
         if (e.kind === 'auth') {
           await ctx.runMutation(internal.carrierAccounts.markInvalid, {
@@ -107,6 +111,7 @@ export const send = action({
       orderId: args.orderId,
       carrier: args.carrier,
       trackingId,
+      communeName: args.commune,
     });
     return { ok: true, trackingId };
   },

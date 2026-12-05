@@ -6,7 +6,7 @@
  * WeCan) and EcoTrack (~80 companies such as DHD, Conexlog, ...).
  */
 import { wilayaName } from '../wilayas';
-import { isRecord, str } from './http';
+import { isRecord, requestJson, str } from './http';
 import { CarrierError, type FetchFn, type PlatformId } from './types';
 import type { YalidineCredentials } from './platforms/yalidine';
 import type { EcotrackCredentials } from './platforms/ecotrack';
@@ -45,10 +45,11 @@ export function localPhone(raw: string): string | null {
 }
 
 /** Checks an order has what every carrier needs before calling the API. */
-export function checkDraft(d: Partial<ParcelDraft>): UploadError | null {
-  if (!d.originWilayaCode) return 'origin_required';
+export function checkDraft(d: Partial<ParcelDraft>, platform: PlatformId = 'yalidine'): UploadError | null {
+  // Only Yalidine asks where the parcel leaves from; EcoTrack offers its commune list instead.
+  if (platform === 'yalidine' && !d.originWilayaCode) return 'origin_required';
   if (!d.wilayaCode) return 'wilaya_invalid';
-  if (!d.communeName?.trim()) return 'commune_required';
+  if (platform === 'yalidine' && !d.communeName?.trim()) return 'commune_required';
   if (!d.phone || !localPhone(d.phone)) return 'phone_invalid';
   return null;
 }
@@ -134,14 +135,57 @@ export async function yalidineCreateParcel(d: ParcelDraft, creds: YalidineCreden
   return tracking;
 }
 
+/** The carrier does not know this commune; `options` are its own names for the wilaya. */
+export class CommuneNotFoundError extends CarrierError {
+  constructor(readonly options: string[]) {
+    super('commune_not_found', 'bad_response');
+    this.name = 'CommuneNotFoundError';
+  }
+}
+
+const squashName = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+
+/** The carrier's exact spelling for a commune typed by the merchant, or null. */
+export function matchCommune(input: string | undefined, names: readonly string[]): string | null {
+  const q = squashName(input ?? '');
+  if (!q) return null;
+  const exact = names.find((n) => squashName(n) === q);
+  if (exact) return exact;
+  const partial = names.filter((n) => {
+    const k = squashName(n);
+    return k.length >= 3 && (k.includes(q) || q.includes(k));
+  });
+  return partial.length === 1 ? (partial[0] ?? null) : null;
+}
+
+/** Commune names EcoTrack accepts for a wilaya (GET /api/v1/get/communes). */
+export async function ecotrackCommunes(wilayaCode: number, creds: EcotrackCredentials, { baseUrl, fetchFn }: UploadContext): Promise<string[]> {
+  const body = await requestJson(fetchFn, `${baseUrl}/api/v1/get/communes?wilaya_id=${wilayaCode}`, { headers: { Authorization: `Bearer ${creds.apiToken}` } }, 'EcoTrack');
+  const rows = Array.isArray(body) ? body : isRecord(body) && Array.isArray(body.data) ? body.data : [];
+  return rows
+    .filter(isRecord)
+    .filter((r) => r.is_active === undefined || Number(r.is_active) === 1)
+    .map((r) => str(r.nom))
+    .filter(Boolean);
+}
+
 /** POST {base}/api/v1/create/order (Bearer token). type 1 = delivery. */
-export async function ecotrackCreateParcel(d: ParcelDraft, creds: EcotrackCredentials, { baseUrl, fetchFn }: UploadContext): Promise<string> {
+export async function ecotrackCreateParcel(d: ParcelDraft, creds: EcotrackCredentials, ctx: UploadContext): Promise<string> {
+  const { baseUrl, fetchFn } = ctx;
+  const names = await ecotrackCommunes(d.wilayaCode, creds, ctx);
+  const commune = names.length > 0 ? matchCommune(d.communeName, names) : d.communeName;
+  if (!commune) throw new CommuneNotFoundError(names);
   const body = {
     reference: d.reference,
     nom_client: d.customerName,
     telephone: localPhone(d.phone) ?? d.phone,
     adresse: d.address,
-    commune: d.communeName,
+    commune,
     code_wilaya: d.wilayaCode,
     montant: Math.round(d.codAmount),
     produit: d.products,

@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Download, Search } from 'lucide-react';
 import { useAction, useMutation, useQuery } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
 import { useTranslation } from 'react-i18next';
 import { api } from '@convex/_generated/api';
 import { CARRIER_CATALOG, type CarrierInfo } from '@shared/carriers/catalog';
 import { PLATFORM_ADAPTERS } from '@shared/carriers/registry';
+import { canImport } from '@shared/carriers/importParcels';
 import { ComingSoon } from '@/components/data/ComingSoon';
 import { ErrorText } from '@/components/data/ErrorText';
 import { PageTabs } from '@/components/data/PageTabs';
@@ -181,6 +182,8 @@ function ConnectSheet({ info, account, onClose }: { info: CarrierInfo; account: 
         <StatusPill account={account} />
       </div>
       <p className="mb-4 rounded-lg bg-muted p-3 text-sm">{t(`deliveryX.hint.${info.platform}`)}</p>
+      {info.platform === 'ecotrack' ? <p className="mb-3 text-xs font-medium">{t('importX.tokenOnly')}</p> : null}
+      {account && isManager && canImport(info.platform) ? <ImportBox info={info} /> : null}
       {account ? <p className="mb-3 text-xs text-muted-foreground">{t('deliveryX.updateHint')}</p> : null}
       <form
         className="grid gap-3"
@@ -233,5 +236,41 @@ function ConnectSheet({ info, account, onClose }: { info: CarrierInfo; account: 
         ) : null}
       </form>
     </Sheet>
+  );
+}
+
+/** Pulls the parcels the merchant already has at the company into orders and tracking. */
+function ImportBox({ info }: { info: CarrierInfo }) {
+  const { t } = useTranslation();
+  const run = useAction(api.carrierImport.run);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<string | null>(null);
+  return (
+    <div className="mb-4 grid gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
+      <Button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setError(null);
+          setResult(null);
+          try {
+            const res = await run({ carrier: info.id });
+            if (res.ok) setResult(t('importX.result', res));
+            else setError(res.error);
+          } catch (err) {
+            setError(errorCode(err));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <Download /> {busy ? t('importX.running') : t('importX.run', { name: info.name })}
+      </Button>
+      {result ? <p className="text-sm text-success">{result}</p> : null}
+      <ErrorText code={error} />
+      <p className="text-xs text-muted-foreground">{t('importX.auto')}</p>
+    </div>
   );
 }

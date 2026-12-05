@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CarrierError, type FetchFn } from './types';
-import { checkDraft, ecotrackCreateParcel, localPhone, yalidineCreateParcel, type ParcelDraft } from './upload';
+import { checkDraft, CommuneNotFoundError, ecotrackCreateParcel, localPhone, matchCommune, yalidineCreateParcel, type ParcelDraft } from './upload';
 
 const draft: ParcelDraft = {
   reference: 'M-ABC123',
@@ -15,8 +15,11 @@ const draft: ParcelDraft = {
   originWilayaCode: 31,
 };
 
+const COMMUNES = [{ nom: 'Bab Ezzouar', wilaya_id: 16, is_active: 1 }, { nom: 'Bordj El Kiffan', wilaya_id: 16, is_active: 1 }];
+
 function fakeFetch(status: number, body: unknown, seen: { url?: string; init?: RequestInit }): FetchFn {
   return async (url, init) => {
+    if (url.includes('/get/communes')) return new Response(JSON.stringify(COMMUNES), { status: 200 });
     seen.url = url;
     seen.init = init;
     return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -34,6 +37,7 @@ describe('parcel upload', () => {
     expect(checkDraft(draft)).toBeNull();
     expect(checkDraft({ ...draft, communeName: ' ' })).toBe('commune_required');
     expect(checkDraft({ ...draft, originWilayaCode: 0 })).toBe('origin_required');
+    expect(checkDraft({ ...draft, originWilayaCode: 0, communeName: '' }, 'ecotrack')).toBeNull();
   });
 
   it('creates a Yalidine parcel and returns the tracking', async () => {
@@ -60,6 +64,18 @@ describe('parcel upload', () => {
     expect(tracking).toBe('ECS7XU2');
     expect(seen.url).toBe('https://dhd.ecotrack.dz/api/v1/create/order');
     expect(JSON.parse(String(seen.init?.body))).toMatchObject({ code_wilaya: 16, montant: 4100, telephone: '0661223344', type: 1, stop_desk: 0 });
+  });
+
+  it('matches the commune to the carrier spelling, or offers its list', async () => {
+    expect(matchCommune('bab-ezzouar', ['Bab Ezzouar', 'Hydra'])).toBe('Bab Ezzouar');
+    expect(matchCommune('Bordj El Kiffane', ['Bordj El Kiffan'])).toBe('Bordj El Kiffan');
+    expect(matchCommune('باب الزوار', ['Bab Ezzouar'])).toBeNull();
+    const seen: { url?: string; init?: RequestInit } = {};
+    await ecotrackCreateParcel({ ...draft, communeName: 'BAB EZZOUAR' }, { apiToken: 'x'.repeat(12) }, { baseUrl: 'b', fetchFn: fakeFetch(200, { tracking: 'T1' }, seen) });
+    expect(JSON.parse(String(seen.init?.body))).toMatchObject({ commune: 'Bab Ezzouar' });
+    const err = await ecotrackCreateParcel({ ...draft, communeName: 'Oran' }, { apiToken: 'x'.repeat(12) }, { baseUrl: 'b', fetchFn: fakeFetch(200, {}, {}) }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(CommuneNotFoundError);
+    expect((err as CommuneNotFoundError).options).toEqual(['Bab Ezzouar', 'Bordj El Kiffan']);
   });
 
   it('maps EcoTrack validation errors and bad tokens', async () => {

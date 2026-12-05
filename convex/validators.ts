@@ -39,6 +39,8 @@ export const orderSourceV = v.union(
   v.literal('google_sheets'),
   v.literal('facebook_leads'),
   v.literal('manual'),
+  /** Parcels imported from a delivery company account. */
+  v.literal('carrier'),
 );
 
 /** AES-256-GCM ciphertext; keyVersion allows key rotation. */

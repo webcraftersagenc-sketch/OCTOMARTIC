@@ -2,6 +2,8 @@ import type { arApp } from './ar.app';
 
 export const frApp: typeof arApp = {
   errors: {
+    import_unsupported: "L'import des colis est disponible pour les sociétés EcoTrack.",
+    carrier_unreachable: 'Transporteur injoignable. Réessayez dans un instant.',
     upload_unsupported: "L'envoi automatique est disponible pour les sociétés Yalidine et EcoTrack uniquement.",
     commune_required: "Ajoutez la commune de la commande avant l'envoi.",
     origin_required: "Choisissez d'abord la wilaya de départ (entrepôt).",
@@ -79,7 +81,7 @@ export const frApp: typeof arApp = {
     outcome: { confirmed: 'Confirmer', cancelled: 'Annuler', no_answer: 'Pas de réponse', postponed: 'Reporter', busy: 'Occupé', wrong_number: 'Faux numéro' },
     delivery: { home: 'À domicile', stopdesk: 'Stop desk' },
     role: { owner: 'Propriétaire', manager: 'Manager', agent: 'Agent' },
-    source: { shopify: 'Shopify', google_sheets: 'Google Sheets', facebook_leads: 'Facebook Leads', manual: 'Manuelle' },
+    source: { shopify: 'Shopify', google_sheets: 'Google Sheets', facebook_leads: 'Facebook Leads', manual: 'Manuelle', carrier: 'Transporteur' },
     alert: { returned: 'Commande retournée', failed: 'Échec de livraison', stalled: 'Commande bloquée (perdue ?)' },
   },
   call: {
@@ -262,12 +264,20 @@ export const frApp: typeof arApp = {
     viewOnly: 'Lecture seule : seuls le propriétaire et les managers modifient le stock.',
   },
   upload: {
+    pickCommune: 'Choisissez la commune telle que {{carrier}} l’écrit :',
     sendTo: 'Envoyer à {{carrier}}',
     sending: 'Envoi…',
     sent: 'Colis créé chez {{carrier}} : {{tracking}}',
     origin: 'Wilaya de départ (entrepôt)',
     saveOrigin: 'Enregistrer',
     or: 'ou saisissez le suivi manuellement :',
+  },
+  importX: {
+    run: 'Importer mes colis depuis {{name}}',
+    running: 'Import…',
+    result: '{{found}} colis trouvés : {{created}} nouveaux, {{updated}} statuts mis à jour. Voir Commandes et Suivi.',
+    auto: "L'import se fait automatiquement après la connexion puis toutes les 2 heures.",
+    tokenOnly: 'Les sociétés EcoTrack ne demandent que le API Token, sans API ID.',
   },
   labels: {
     title: 'Impression des étiquettes',

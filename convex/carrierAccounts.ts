@@ -33,7 +33,9 @@ export const save = action({
       throw appError('INVALID_INPUT', 'credentials_invalid');
     }
     const credentials = await encryptString(JSON.stringify(creds), requireEnv('ENCRYPTION_KEY'));
-    await ctx.runMutation(internal.carrierAccounts.store, { carrier: args.carrier, credentials });
+    const merchantId = await ctx.runMutation(internal.carrierAccounts.store, { carrier: args.carrier, credentials });
+    // Bring in the parcels the merchant already has at this company.
+    await ctx.scheduler.runAfter(0, internal.carrierImport.importForMerchant, { merchantId, carrier: args.carrier });
     return null;
   },
 });
@@ -48,7 +50,7 @@ export const store = internalMutation({
       .unique();
     if (existing) await ctx.db.patch(existing._id, { credentials: args.credentials, status: 'active' });
     else await ctx.db.insert('carrierAccounts', { merchantId, carrier: args.carrier, credentials: args.credentials, status: 'active' });
-    return null;
+    return merchantId;
   },
 });
 
