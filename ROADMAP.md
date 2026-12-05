@@ -9,22 +9,23 @@ Stack: Vite + React + TypeScript, Convex, Convex Auth, Tailwind + shadcn/ui, Zod
 - [x] Lint (oxlint), typecheck, Vitest, GitHub Actions CI
 - [x] `.env.example`, Vercel SPA config
 - [x] Convex schema (draft)
-- [ ] Link Convex deployment (`npx convex dev`) and commit `convex/_generated`
+- [x] Link Convex deployment (`npx convex dev`) and commit `convex/_generated`
 - [ ] GitHub repo with protected `main`; Vercel Preview + Production
 
 ## M1 — Confirmation MVP
-- [ ] Auth (Convex Auth), merchant onboarding, roles: owner / manager / agent
-- [ ] Permission checks in every Convex function
-- [ ] 58 wilayas + communes, phone normalization (+213) ✅ tests, home / stopdesk
-- [ ] Shopify OAuth, HMAC-verified webhooks, idempotent `orders/create` & `orders/updated`
-- [ ] Confirmation queue with filters (status, wilaya, agent), real-time
-- [ ] Call screen: confirm / cancel / postpone / no answer / edit address & quantity
-- [ ] Call attempt log, max attempts, full edit audit log
-- [ ] Tracking: Yalidine adapter, tracking ID manual or from Shopify fulfillments
-- [ ] Polling with backoff, normalized shipping statuses
+- [x] Auth (Convex Auth), merchant onboarding, roles: owner / manager / agent
+- [x] Permission checks in every Convex function
+- [x] 58 wilayas (communes: import with `wilayas:importCommunes`), phone normalization (+213) ✅ tests, home / stopdesk
+- [x] Shopify OAuth, HMAC-verified webhooks, idempotent `orders/create` & `orders/updated`
+- [x] Confirmation queue with filters (status, wilaya, agent), real-time
+- [x] Call screen: confirm / cancel / postpone / no answer / edit address & quantity
+- [x] Call attempt log, max attempts, full edit audit log
+- [x] Tracking: Yalidine adapter, tracking ID manual or from Shopify fulfillments
+- [x] Polling with backoff, normalized shipping statuses
 
 ## M2 — Team & call center
-- [ ] Order distribution (manual + round-robin), product assignment per agent
+- [x] Order distribution (manual + round-robin)
+- [ ] Product assignment per agent
 - [ ] Agent performance, abandoned checkouts follow-up
 - [ ] Duplicate order detection, fraud detection (return rate per customer, block list)
 - [ ] Customer profiles and tags
@@ -32,7 +33,8 @@ Stack: Vite + React + TypeScript, Convex, Convex Auth, Tailwind + shadcn/ui, Zod
 ## M3 — Products, stock & profit
 - [ ] Products, categories, stock movements, low-stock alerts
 - [ ] Delivery pricing per carrier / wilaya / commune / delivery type / product
-- [ ] Profit calculation, daily profit & delivery report, statistics dashboard
+- [x] Statistics dashboard, profit calculator
+- [ ] Daily profit & delivery report
 - [ ] Meta Conversions API: report confirmed & delivered orders; UTM / campaign stats
 
 ## M4 — Shipping automation
@@ -46,7 +48,7 @@ Stack: Vite + React + TypeScript, Convex, Convex Auth, Tailwind + shadcn/ui, Zod
 - [ ] Google Sheets, Facebook Lead Ads, other store platforms
 
 ## M7 — Public site, billing & pilot
-- [ ] Landing, features, pricing, privacy pages (AR / FR / EN)
+- [x] Landing, features, pricing, privacy pages (AR / FR / EN)
 - [ ] Subscription plans (order quotas), free trial
 - [ ] Pilot with 2–3 merchants, Sentry error tracking
 
