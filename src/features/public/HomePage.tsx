@@ -41,7 +41,6 @@ export function HomePage() {
   return (
     <>
       <Hero />
-      <WilayaSection />
       <Steps />
       <Features />
       <Platforms />
@@ -56,52 +55,43 @@ export function HomePage() {
 function Hero() {
   const { t } = useTranslation();
   return (
-    <section className="relative isolate flex min-h-[calc(100dvh-82px)] items-center overflow-hidden max-sm:min-h-[calc(100dvh-68px)]">
-      {/* Full-screen brand artwork (public/brand/hero-art.webp, from design/home-hero-bg.png) */}
-      <img src="/brand/hero-art.webp" alt="" width={1672} height={941} className="absolute inset-0 -z-20 size-full object-cover object-[25%_70%]" />
-      {/* Fade behind the text so it stays readable over the map */}
-      <div className="absolute inset-0 -z-10 bg-white/75 sm:bg-transparent sm:ltr:bg-gradient-to-r sm:rtl:bg-gradient-to-l from-white/95 via-white/80 to-transparent dark:from-[#0d0026]/95 dark:via-[#0d0026]/80 max-sm:dark:bg-[#0d0026]/80" />
-      <div className={cn(WRAP, 'py-16')}>
-        <div className="max-w-xl text-[#180b3d] dark:text-white">
-          <p className="inline-flex items-center gap-2 rounded-full border border-[#d9c6ff] bg-white/80 px-4 py-1.5 text-sm font-medium text-[#7026f5] shadow-sm backdrop-blur dark:border-white/15 dark:bg-white/10 dark:text-[#e4d2ff]">
-            <Lightning weight="fill" className="size-4 text-[#ffb91c]" />
-            {t('landing.heroTag')}
-          </p>
-          <h1 className="mt-5 text-4xl leading-[1.2] font-bold tracking-tight text-balance md:text-[3.5rem]">
-            {t('landing.heroTitleA')}{' '}
-            <span className="bg-[linear-gradient(90deg,#7026f5,#b46aff)] bg-clip-text text-transparent">{t('landing.heroTitleB')}</span>
-          </h1>
-          <p className="mt-5 text-lg leading-relaxed text-[#180b3d]/75 dark:text-white/75">{t('landing.heroLead')}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/signup"
-              className="inline-flex items-center gap-2.5 rounded-full bg-[linear-gradient(145deg,#b46aff,#6500ed)] px-8 py-3.5 text-lg font-semibold text-white shadow-[0_12px_28px_rgba(106,54,220,.35)] transition hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-[#b46aff]/50 focus-visible:outline-none"
-            >
-              {t('landing.ctaPrimary')}
-              <ForwardArrow className="size-5" />
-            </Link>
-            <a
-              href="#how"
-              className="inline-flex items-center rounded-full border border-[#e3d5ff] bg-white/90 px-7 py-3.5 text-lg font-semibold shadow-[0_7px_18px_rgba(106,54,220,.14)] transition hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-[#b46aff]/50 focus-visible:outline-none dark:border-white/15 dark:bg-white/10"
-            >
-              {t('landing.howItWorks')}
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** Dark band with the live wilaya lookup. */
-function WilayaSection() {
-  const { t } = useTranslation();
-  return (
-    <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,#4d00bd_0%,#22005e_46%,#11002e_100%)] py-16 text-white">
+    <section
+      className="relative isolate flex min-h-[calc(100dvh-82px)] flex-col justify-center overflow-hidden bg-[#11002e] text-white max-sm:min-h-[calc(100dvh-68px)]"
+      style={{ borderRadius: '0 0 48% 7% / 0 0 6% 4%' }}
+    >
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,#4d00bd_0%,#22005e_46%,#11002e_100%)]" />
+      {/* Orbit rings */}
       <div className="pointer-events-none absolute -top-[150px] -left-[10%] h-[230px] w-[75vw] rotate-[-18deg] rounded-[50%] border-2 border-[#b05fff]/40" />
       <div className="pointer-events-none absolute -right-[12%] -bottom-[130px] h-[180px] w-[55vw] rotate-[-18deg] rounded-[50%] border-2 border-[#b05fff]/40" />
-      <div className="relative mx-auto w-[min(860px,calc(100%-32px))]">
-        <h2 className="mb-8 text-center text-3xl font-bold text-balance">{t('landing.wilayasTitle')}</h2>
+
+      <div className={cn(WRAP, 'relative z-10 pt-14 pb-6 text-center')}>
+        <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#8d42ff] bg-[#190046]/70 px-4 py-1.5 text-sm text-[#e4d2ff]">
+          <Lightning weight="fill" className="size-4 text-[#ffc62e]" />
+          {t('landing.heroTag')}
+        </p>
+        <h1 className="mx-auto mt-5 max-w-4xl text-4xl leading-[1.2] font-bold tracking-tight text-balance md:text-6xl">
+          {t('landing.heroTitleA')}{' '}
+          <span className="bg-[linear-gradient(90deg,#e4baff,#b46aff)] bg-clip-text text-transparent">{t('landing.heroTitleB')}</span>
+        </h1>
+        <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-white/75">{t('landing.heroLead')}</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link
+            to="/signup"
+            className="inline-flex items-center gap-2.5 rounded-full bg-[linear-gradient(145deg,#b46aff,#6500ed)] px-8 py-3.5 text-lg font-semibold shadow-[0_0_24px_#8b2dff] transition hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-[#b46aff]/50 focus-visible:outline-none"
+          >
+            {t('landing.ctaPrimary')}
+            <ForwardArrow className="size-5" />
+          </Link>
+          <a
+            href="#how"
+            className="inline-flex items-center rounded-full border border-[#7551a9] bg-[#4a3276]/60 px-7 py-3.5 text-lg font-semibold transition hover:bg-[#4a3276] focus-visible:ring-4 focus-visible:ring-[#b46aff]/50 focus-visible:outline-none"
+          >
+            {t('landing.howItWorks')}
+          </a>
+        </div>
+      </div>
+
+      <div className={cn(WRAP, 'relative z-10 mx-auto max-w-3xl pt-6 pb-20')}>
         <WilayaPanel />
       </div>
     </section>

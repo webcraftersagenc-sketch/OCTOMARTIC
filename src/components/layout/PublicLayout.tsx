@@ -17,16 +17,11 @@ export function ForwardArrow({ className }: { className?: string }) {
   return <Icon weight="bold" className={className} />;
 }
 
-/** Glowing gradient tile with the white brand mark. */
+/** White tile carrying the full-colour brand mark. */
 export function BrandTile({ className }: { className?: string }) {
   return (
-    <span
-      className={cn(
-        'grid size-12 shrink-0 place-items-center rounded-[15px] bg-[linear-gradient(145deg,#e4baff,#8a35ff_48%,#4a00d4)] shadow-[0_0_26px_#872aff]',
-        className,
-      )}
-    >
-      <img src="/brand/mark-128.png" alt="" className="size-[78%] brightness-0 invert drop-shadow-[0_0_8px_white]" />
+    <span className={cn('grid size-12 shrink-0 place-items-center rounded-[15px] bg-white shadow-[0_10px_30px_-8px_rgba(23,0,63,.55)]', className)}>
+      <img src="/brand/mark-256.png" alt="" className="size-[82%]" />
     </span>
   );
 }
@@ -113,7 +108,7 @@ export function PublicLayout() {
         <div className="absolute inset-x-[-5%] top-[35px] -bottom-[100px] rotate-[-3deg] rounded-t-[50%] bg-[linear-gradient(160deg,#8b3bff,#3d00b8)]" />
         <div className="absolute bottom-6 start-[6%] h-14 w-20 bg-[radial-gradient(#d9b8ff_2px,transparent_2px)] [background-size:14px_14px] opacity-35" />
         <div className="relative mx-auto flex w-[min(1200px,calc(100%-32px))] flex-col items-center gap-5 pt-14 pb-10 text-center">
-          <BrandTile className="size-[72px] rounded-[22px]" />
+          <BrandTile className="size-20 rounded-[24px]" />
           <p className="text-lg font-bold">{BRAND.name}</p>
           <div className="flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm text-white/85" dir="ltr">
             <a href={`mailto:${BRAND.supportEmail}`} className="inline-flex items-center gap-2 hover:text-white">
