@@ -37,6 +37,7 @@ export const arApp = {
     PASSWORD_TOO_LONG: 'كلمة المرور طويلة جداً.',
     RATE_LIMITED: 'محاولات كثيرة. انتظر قليلاً ثم حاول.',
     OTHER_ERROR: 'تعذّر الاتصال بالخادم.',
+    no_active_credentials: 'لا يوجد حساب شركة توصيل مفعّل. أضف بيانات Yalidine في صفحة التوصيل.',
     passwordMismatch: 'كلمتا المرور غير متطابقتين.',
     PASSWORD_HAS_SURROUNDING_WHITESPACE: 'لا يمكن أن تبدأ كلمة المرور أو تنتهي بمسافة.',
     NOT_LOGGED_IN: 'انتهت الجلسة. سجّل الدخول من جديد.',
@@ -170,6 +171,7 @@ export const arApp = {
     statsOrders: 'طلبية تُدار يومياً',
     statsTime: 'وقت أقل في المهام المتكررة',
     statsCarriers: 'شركات توصيل',
+    statsWilayas: 'ولاية مغطاة',
     sections: {
       orders: {
         title: 'إدارة كل الطلبيات باحترافية',

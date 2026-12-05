@@ -14,7 +14,7 @@ import { Field, Input, Select } from '@/components/ui/input';
 import { Sheet } from '@/components/ui/sheet';
 import { useMe } from '@/hooks/useMe';
 import { errorCode } from '@/lib/errors';
-import { formatDateTime, formatDzd, toLocalInput, wilayaLabel } from '@/lib/format';
+import { errorLabel, formatDateTime, formatDzd, toLocalInput, wilayaLabel } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 const OUTCOME_STYLE: Record<CallOutcome, string> = {
@@ -155,8 +155,9 @@ function CallForm({ orderId }: { orderId: Id<'orders'> }) {
             key={o}
             type="button"
             aria-pressed={outcome === o}
+            disabled={busy}
             onClick={() => setOutcome(o)}
-            className={cn('rounded-lg border-2 px-3 py-2.5 text-sm font-semibold transition', outcome === o ? OUTCOME_STYLE[o] : 'border-border hover:bg-accent')}
+            className={cn('rounded-lg border-2 px-3 py-2.5 text-sm font-semibold transition disabled:opacity-50', outcome === o ? OUTCOME_STYLE[o] : 'border-border hover:bg-accent')}
           >
             {t(`statuses.outcome.${o}`)}
           </button>
@@ -327,7 +328,7 @@ function ShipmentBox({ orderId, shipment }: { orderId: Id<'orders'>; shipment: O
           <Button size="sm" variant="outline" onClick={() => void refresh({ shipmentId: shipment._id })}>
             <RefreshCw /> {t('call.refresh')}
           </Button>
-          {shipment.lastError ? <p className="w-full text-xs text-destructive" dir="ltr">{shipment.lastError}</p> : null}
+          {shipment.lastError ? <p className="w-full text-xs text-destructive">{errorLabel(shipment.lastError)}</p> : null}
         </div>
       ) : (
         <form

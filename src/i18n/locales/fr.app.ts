@@ -39,6 +39,7 @@ export const frApp: typeof arApp = {
     PASSWORD_TOO_LONG: 'Mot de passe trop long.',
     RATE_LIMITED: 'Trop de tentatives. Patientez un peu.',
     OTHER_ERROR: 'Impossible de joindre le serveur.',
+    no_active_credentials: 'Aucun compte transporteur actif. Ajoutez vos identifiants Yalidine dans Livraison.',
     passwordMismatch: 'Les mots de passe ne correspondent pas.',
     PASSWORD_HAS_SURROUNDING_WHITESPACE: 'Le mot de passe ne peut pas commencer ou finir par un espace.',
     NOT_LOGGED_IN: 'Session expirée. Reconnectez-vous.',
@@ -172,6 +173,7 @@ export const frApp: typeof arApp = {
     statsOrders: 'commandes gérées par jour',
     statsTime: 'de temps gagné',
     statsCarriers: 'transporteurs',
+    statsWilayas: 'wilayas couvertes',
     sections: {
       orders: {
         title: 'Gérez toutes vos commandes',

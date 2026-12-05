@@ -10,7 +10,7 @@ import { DataTable } from '@/components/data/DataTable';
 import { ShippingBadge } from '@/components/data/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/input';
-import { formatDateTime, formatDzd, wilayaLabel } from '@/lib/format';
+import { errorLabel, formatDateTime, formatDzd, wilayaLabel } from '@/lib/format';
 
 export function TrackingPage() {
   const { t, i18n } = useTranslation();
@@ -49,7 +49,7 @@ export function TrackingPage() {
       cell: (r) => (
         <span className="text-xs text-muted-foreground">
           {r.shipment.lastCheckedAt ? formatDateTime(r.shipment.lastCheckedAt, lang) : '—'}
-          {r.shipment.lastError ? <span className="block text-destructive" title={r.shipment.lastError}>{t('trackingX.lastError')}</span> : null}
+          {r.shipment.lastError ? <span className="block text-destructive" title={errorLabel(r.shipment.lastError)}>{t('trackingX.lastError')}</span> : null}
         </span>
       ),
     },

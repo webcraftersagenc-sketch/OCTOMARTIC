@@ -12,4 +12,18 @@ export default defineConfig({
       '@convex': fileURLToPath(new URL('./convex', import.meta.url)),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Split large, rarely-changing libraries into their own cacheable chunks.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[/\\](react|react-dom|react-router|scheduler)[/\\]/ },
+            { name: 'convex', test: /node_modules[/\\](convex|@convex-dev)[/\\]/ },
+            { name: 'i18n', test: /node_modules[/\\](i18next|react-i18next)[/\\]/ },
+          ],
+        },
+      },
+    },
+  },
 })

@@ -1,5 +1,11 @@
 import { wilayaName } from '@shared/wilayas';
-import { isLocale } from '@/i18n';
+import i18n, { isLocale } from '@/i18n';
+
+/** Translates a backend error code if we know it, otherwise shows it as-is. */
+export function errorLabel(code: string): string {
+  const key = `errors.${code}`;
+  return i18n.exists(key) ? i18n.t(key as 'errors.unknown') : code;
+}
 
 export function formatDzd(n: number, lang: string): string {
   return `${n.toLocaleString(lang)} ${lang === 'ar' ? 'دج' : 'DA'}`;

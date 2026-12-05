@@ -2,7 +2,6 @@ import { createBrowserRouter } from 'react-router';
 import { PageLoader } from '@/components/data/PageLoader';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { NotFound } from '@/pages/NotFound';
-import { PublicPage } from '@/pages/PublicPage';
 
 // Pages are code-split: each route downloads only what it needs.
 export const router = createBrowserRouter([
@@ -12,10 +11,10 @@ export const router = createBrowserRouter([
   {
     element: <PublicLayout />,
     children: [
-      { index: true, element: <PublicPage page="home" /> },
-      { path: 'features', element: <PublicPage page="features" /> },
-      { path: 'pricing', element: <PublicPage page="pricing" /> },
-      { path: 'privacy', element: <PublicPage page="privacy" /> },
+      { index: true, lazy: async () => ({ Component: (await import('@/features/public/HomePage')).HomePage }) },
+      { path: 'features', lazy: async () => ({ Component: (await import('@/features/public/FeaturesPage')).FeaturesPage }) },
+      { path: 'pricing', lazy: async () => ({ Component: (await import('@/features/public/PricingPage')).PricingPage }) },
+      { path: 'privacy', lazy: async () => ({ Component: (await import('@/features/public/PrivacyPage')).PrivacyPage }) },
     ],
   },
   { path: 'login', lazy: async () => ({ Component: (await import('@/features/auth/LoginPage')).LoginPage }) },

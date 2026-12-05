@@ -39,6 +39,7 @@ export const enApp: typeof arApp = {
     PASSWORD_TOO_LONG: 'Password is too long.',
     RATE_LIMITED: 'Too many attempts. Please wait a bit.',
     OTHER_ERROR: "Couldn't reach the server.",
+    no_active_credentials: 'No active carrier account. Add your Yalidine credentials under Delivery.',
     passwordMismatch: "Passwords don't match.",
     PASSWORD_HAS_SURROUNDING_WHITESPACE: "Password can't start or end with a space.",
     NOT_LOGGED_IN: 'Your session expired. Please sign in again.',
@@ -172,6 +173,7 @@ export const enApp: typeof arApp = {
     statsOrders: 'orders handled daily',
     statsTime: 'less time on repetitive work',
     statsCarriers: 'carriers',
+    statsWilayas: 'wilayas covered',
     sections: {
       orders: {
         title: 'Manage every order professionally',
