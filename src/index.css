@@ -98,3 +98,9 @@
     @apply bg-background text-foreground antialiased;
   }
 }
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}

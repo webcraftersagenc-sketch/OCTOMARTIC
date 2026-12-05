@@ -18,7 +18,9 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { CARRIER_CATALOG } from '@shared/carriers/catalog';
+import { CARRIER_LOGOS, DARK_LOGOS } from '@/config/carrierLogos';
 import { matchWilaya, WILAYAS, wilayaName } from '@shared/wilayas';
+import { LogoMarquee } from '@/components/data/LogoMarquee';
 import { ForwardArrow } from '@/components/layout/PublicLayout';
 import { cn } from '@/lib/utils';
 
@@ -246,21 +248,39 @@ function Features() {
 
 function Platforms() {
   const { t } = useTranslation();
-  const popular = CARRIER_CATALOG.filter((c) => c.popular).slice(0, 7);
-  const rest = CARRIER_CATALOG.length - popular.length;
+  // Carriers with a logo first, then the other popular ones.
+  const shown = CARRIER_CATALOG.filter((c) => c.popular || CARRIER_LOGOS[c.id]).sort(
+    (a, b) => Number(Boolean(CARRIER_LOGOS[b.id])) - Number(Boolean(CARRIER_LOGOS[a.id])),
+  );
+  const rest = CARRIER_CATALOG.length - shown.length;
+  const items = shown.map((c) => ({
+    id: c.id,
+    content: (
+      <div
+        title={c.name}
+        className={cn(
+          CARD,
+          'grid h-[84px] w-[180px] place-items-center rounded-[22px] px-4 text-center text-sm font-bold transition hover:-translate-y-1 max-sm:h-[68px] max-sm:w-[140px] dark:bg-none dark:bg-white',
+          DARK_LOGOS.has(c.id) && 'bg-none bg-[#160039] dark:bg-[#160039]',
+        )}
+      >
+        {CARRIER_LOGOS[c.id] ? (
+          <img src={CARRIER_LOGOS[c.id]} alt={c.name} loading="lazy" className="max-h-12 max-w-full object-contain max-sm:max-h-9" />
+        ) : (
+          <span className="text-[#180b3d]">{c.name}</span>
+        )}
+      </div>
+    ),
+  }));
   return (
     <section id="carriers" className={cn(WRAP, 'scroll-mt-24 pt-3 pb-12')}>
       <SectionTitle>{t('landing.carriersTitle')}</SectionTitle>
-      <ul className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:grid-cols-8">
-        {popular.map((c) => (
-          <li key={c.id} className={cn(CARD, 'grid h-[78px] place-items-center rounded-[22px] px-2 text-center text-sm font-bold max-sm:h-[62px]')} dir="ltr">
-            {c.name}
-          </li>
-        ))}
-        <li className="grid h-[78px] place-items-center rounded-[22px] bg-[linear-gradient(145deg,#b46aff,#6500ed)] px-2 text-center text-sm font-bold text-white shadow-[0_0_20px_#8b2dff80] max-sm:h-[62px]">
+      <LogoMarquee items={items} />
+      <p className="mt-4 text-center">
+        <span className="inline-block rounded-full bg-[linear-gradient(145deg,#b46aff,#6500ed)] px-5 py-2 text-sm font-bold text-white shadow-[0_0_20px_#8b2dff80]">
           {t('landing.carriersMore', { count: rest })}
-        </li>
-      </ul>
+        </span>
+      </p>
     </section>
   );
 }

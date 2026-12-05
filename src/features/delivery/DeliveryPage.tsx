@@ -12,6 +12,7 @@ import { PageTabs } from '@/components/data/PageTabs';
 import { Button } from '@/components/ui/button';
 import { Field, Input, PasswordInput } from '@/components/ui/input';
 import { Sheet } from '@/components/ui/sheet';
+import { CARRIER_LOGOS, DARK_LOGOS } from '@/config/carrierLogos';
 import { useMe } from '@/hooks/useMe';
 import { useTab } from '@/hooks/useTab';
 import { errorCode } from '@/lib/errors';
@@ -133,9 +134,15 @@ function CompanyCard({ info, account, onOpen }: { info: CarrierInfo; account: Ac
   return (
     <li className={cn('flex flex-col gap-3 rounded-xl border-2 bg-background p-4 transition hover:shadow-md', account ? 'border-primary/50' : 'border-border')}>
       <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-sidebar text-sm font-bold text-white" dir="ltr">
-          {initials(info.name)}
-        </span>
+        {CARRIER_LOGOS[info.id] ? (
+          <span className={cn('grid h-11 w-16 shrink-0 place-items-center rounded-lg border bg-white p-1', DARK_LOGOS.has(info.id) && 'bg-sidebar')}>
+            <img src={CARRIER_LOGOS[info.id]} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+          </span>
+        ) : (
+          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-sidebar text-sm font-bold text-white" dir="ltr">
+            {initials(info.name)}
+          </span>
+        )}
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 font-semibold leading-tight break-words" dir="ltr">
             {info.name}

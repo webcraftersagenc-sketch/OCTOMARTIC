@@ -63,6 +63,8 @@ export const en: Messages = {
   common: {
     language: 'Language',
     comingSoon: 'Coming soon',
+    pause: 'Pause',
+    play: 'Play',
     comingSoonSubtitle: "We're working on this feature",
     notFound: 'Page not found',
     backHome: 'Back to home',

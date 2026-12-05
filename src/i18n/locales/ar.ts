@@ -62,6 +62,8 @@ export const ar = {
   common: {
     language: 'اللغة',
     comingSoon: 'قريباً',
+    pause: 'إيقاف مؤقت',
+    play: 'تشغيل',
     comingSoonSubtitle: 'نعمل على هذه الميزة',
     notFound: 'الصفحة غير موجودة',
     backHome: 'العودة للرئيسية',
