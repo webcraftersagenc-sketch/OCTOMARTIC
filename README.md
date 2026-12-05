@@ -1,4 +1,4 @@
-# cod-platform
+# Tawsill
 
 Order confirmation and delivery tracking for Algerian COD merchants (multi-merchant SaaS).
 Arabic (RTL, default), French and English. See [ROADMAP.md](ROADMAP.md).
