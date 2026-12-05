@@ -27,7 +27,7 @@ describe('trackingInterval', () => {
     expect(trackingInterval('returned')).toBeNull();
   });
   it('polls out-for-delivery more often than in-transit', () => {
-    expect(trackingInterval('out_for_delivery')!).toBeLessThan(trackingInterval('in_transit')!);
+    expect(trackingInterval('out_for_delivery') ?? Infinity).toBeLessThan(trackingInterval('in_transit') ?? 0);
   });
 });
 
