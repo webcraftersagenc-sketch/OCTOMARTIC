@@ -115,6 +115,25 @@ export default defineSchema({
     .index('by_webhook_id', ['webhookId'])
     .index('by_status', ['status', 'nextAttemptAt']),
 
+  // ---------- Google Sheets (public link, CSV export) ----------
+  sheetSources: defineTable({
+    merchantId: v.id('merchants'),
+    sheetId: v.string(),
+    gid: v.string(),
+    url: v.string(),
+    active: v.boolean(),
+    /** Column index per field, detected from the header row. */
+    mapping: v.optional(v.record(v.string(), v.number())),
+    headers: v.optional(v.array(v.string())),
+    lastSyncAt: v.optional(v.number()),
+    lastError: v.optional(v.string()),
+    lastCreated: v.optional(v.number()),
+    lastSkipped: v.optional(v.number()),
+    totalRows: v.optional(v.number()),
+  })
+    .index('by_merchant', ['merchantId'])
+    .index('by_active', ['active']),
+
   // ---------- Reference data ----------
   wilayas: defineTable({
     code: v.number(),

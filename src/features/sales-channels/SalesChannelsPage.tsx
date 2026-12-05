@@ -14,6 +14,7 @@ import { useTab } from '@/hooks/useTab';
 import { errorCode } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { GoogleSheets } from './GoogleSheets';
 
 const TABS = ['stores', 'sheets', 'leads'] as const;
 
@@ -23,7 +24,7 @@ export function SalesChannelsPage() {
   return (
     <>
       <PageTabs tabs={TABS.map((k) => ({ key: k, label: t(`sales.${k}`) }))} value={tab} onChange={setTab} />
-      {tab === 'stores' ? <ShopifyStores /> : <ComingSoon />}
+      {tab === 'stores' ? <ShopifyStores /> : tab === 'sheets' ? <GoogleSheets /> : <ComingSoon />}
     </>
   );
 }
