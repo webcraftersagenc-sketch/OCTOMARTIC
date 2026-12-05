@@ -1,4 +1,7 @@
-/** The 58 wilayas of Algeria (2019 administrative division). */
+/** Number of wilayas (Law 26-06 of 4 April 2026, JO n° 25). */
+export const WILAYA_COUNT = 69;
+
+/** The 69 wilayas of Algeria. Codes 59–69 follow the order of their mother wilaya. */
 export interface Wilaya {
   code: number;
   nameFr: string;
@@ -65,6 +68,17 @@ const RAW: readonly [number, string, string, string?][] = [
   [56, 'Djanet', 'جانت'],
   [57, "El M'Ghair", 'المغير', 'El MGhair'],
   [58, 'El Meniaa', 'المنيعة'],
+  [59, 'Aflou', 'آفلو'],
+  [60, 'Barika', 'بريكة'],
+  [61, 'El Kantara', 'القنطرة'],
+  [62, 'Bir El Ater', 'بئر العاتر'],
+  [63, 'El Aricha', 'العريشة'],
+  [64, 'Ksar Chellala', 'قصر الشلالة'],
+  [65, 'Aïn Oussera', 'عين وسارة', 'Ain Oussera'],
+  [66, 'Messaad', 'مسعد'],
+  [67, 'Ksar El Boukhari', 'قصر البخاري'],
+  [68, 'Bou Saâda', 'بوسعادة', 'Bou Saada'],
+  [69, 'El Abiodh Sidi Cheikh', 'الأبيض سيدي الشيخ'],
 ];
 
 export const WILAYAS: readonly Wilaya[] = RAW.map(([code, nameFr, nameAr, nameEn]) => ({
@@ -107,7 +121,7 @@ export function matchWilaya(input: string | null | undefined): number | undefine
   const num = /^(?:dz\s*)?0?(\d{1,2})(?:\s|$)/.exec(text);
   if (num?.[1]) {
     const code = Number(num[1]);
-    if (code >= 1 && code <= 58) return code;
+    if (code >= 1 && code <= WILAYA_COUNT) return code;
   }
   const direct = BY_NAME.get(text);
   if (direct !== undefined) return direct;

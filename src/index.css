@@ -27,6 +27,8 @@
   --sidebar-foreground: oklch(0.92 0.02 268);
   --sidebar-accent: oklch(0.34 0.07 268);
   --success: oklch(0.62 0.17 150);
+  --saffron: oklch(0.83 0.16 85);
+  --ink: oklch(0.22 0.06 272);
 }
 
 .dark {
@@ -52,10 +54,14 @@
   --sidebar-foreground: oklch(0.92 0.02 268);
   --sidebar-accent: oklch(0.28 0.05 268);
   --success: oklch(0.7 0.17 150);
+  --saffron: oklch(0.85 0.15 85);
+  --ink: oklch(0.2 0.05 272);
 }
 
 @theme inline {
-  --font-sans: 'Segoe UI', Tahoma, 'Noto Sans Arabic', system-ui, sans-serif;
+  --font-sans: 'Readex Pro Variable', 'Segoe UI', Tahoma, 'Noto Sans Arabic', system-ui, sans-serif;
+  --color-saffron: var(--saffron);
+  --color-ink: var(--ink);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

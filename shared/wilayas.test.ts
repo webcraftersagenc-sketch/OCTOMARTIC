@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { matchWilaya, WILAYAS, wilayaName } from './wilayas';
 
 describe('WILAYAS', () => {
-  it('has 58 wilayas with sequential codes and three names', () => {
-    expect(WILAYAS).toHaveLength(58);
+  it('has 69 wilayas with sequential codes and three names', () => {
+    expect(WILAYAS).toHaveLength(69);
     WILAYAS.forEach((w, i) => {
       expect(w.code).toBe(i + 1);
       expect(w.nameAr).not.toBe('');
@@ -32,11 +32,14 @@ describe('matchWilaya', () => {
     ['وهران', 31],
     ['قسنطينة', 25],
     ['58', 58],
+    ['69', 69],
+    ['Bou Saada', 68],
+    ['بريكة', 60],
   ])('matches %s → %i', (input, code) => {
     expect(matchWilaya(input)).toBe(code);
   });
 
-  it.each([null, undefined, '', '  ', '0', '59', '99', 'Paris'])('returns undefined for %s', (input) => {
+  it.each([null, undefined, '', '  ', '0', '70', '99', 'Paris'])('returns undefined for %s', (input) => {
     expect(matchWilaya(input)).toBeUndefined();
   });
 });

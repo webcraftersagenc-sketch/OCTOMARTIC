@@ -4,6 +4,7 @@ import { ConvexAuthProvider } from '@convex-dev/auth/react';
 import { api } from '@convex/_generated/api';
 import { convex } from './lib/convex';
 import './i18n';
+import '@fontsource-variable/readex-pro';
 import './index.css';
 import App from './App';
 

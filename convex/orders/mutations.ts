@@ -1,6 +1,7 @@
 import { v } from 'convex/values';
 import { normalizeAlgerianPhone } from '../../shared/phone';
 import { nextCallAt } from '../../shared/scheduling';
+import { WILAYA_COUNT } from '../../shared/wilayas';
 import { randomToken } from '../../shared/crypto';
 import type { Doc, Id } from '../_generated/dataModel';
 import { mutation, type MutationCtx } from '../_generated/server';
@@ -36,7 +37,7 @@ export const createManual = mutation({
   handler: async (ctx, args) => {
     const { merchantId, userId } = await requireMember(ctx);
     if (!normalizeAlgerianPhone(args.phone).ok) throw appError('INVALID_INPUT', 'phone_invalid');
-    if (args.wilayaCode < 1 || args.wilayaCode > 58) throw appError('INVALID_INPUT', 'wilaya_invalid');
+    if (args.wilayaCode < 1 || args.wilayaCode > WILAYA_COUNT) throw appError('INVALID_INPUT', 'wilaya_invalid');
     if (!Number.isInteger(args.quantity) || args.quantity < 1) throw appError('INVALID_INPUT', 'quantity_invalid');
     if (args.unitPrice < 0 || args.shippingFee < 0) throw appError('INVALID_INPUT', 'price_invalid');
     const id = randomToken(8);
@@ -197,7 +198,7 @@ export const edit = mutation({
       });
     }
     if (args.wilayaCode !== undefined) {
-      if (args.wilayaCode < 1 || args.wilayaCode > 58) throw appError('INVALID_INPUT', 'wilaya_invalid');
+      if (args.wilayaCode < 1 || args.wilayaCode > WILAYA_COUNT) throw appError('INVALID_INPUT', 'wilaya_invalid');
       set('wilayaCode', args.wilayaCode);
     }
     if (args.communeName !== undefined) set('communeName', args.communeName.trim() || undefined);
