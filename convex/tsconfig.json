@@ -12,7 +12,8 @@
     "forceConsistentCasingInFileNames": true,
     "module": "ESNext",
     "isolatedModules": true,
-    "noEmit": true
+    "noEmit": true,
+    "types": ["node"]
   },
   "include": ["./**/*", "../shared/**/*"],
   "exclude": ["./_generated", "../shared/**/*.test.ts"]

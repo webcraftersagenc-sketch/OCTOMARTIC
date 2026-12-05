@@ -1,0 +1,93 @@
+/* eslint-disable */
+/**
+ * Generated `api` utility.
+ *
+ * THIS CODE IS AUTOMATICALLY GENERATED.
+ *
+ * To regenerate, run `npx convex dev`.
+ * @module
+ */
+
+import type * as alerts from "../alerts.js";
+import type * as auth from "../auth.js";
+import type * as carrierAccounts from "../carrierAccounts.js";
+import type * as crons from "../crons.js";
+import type * as http from "../http.js";
+import type * as lib_access from "../lib/access.js";
+import type * as lib_env from "../lib/env.js";
+import type * as members from "../members.js";
+import type * as merchants from "../merchants.js";
+import type * as notifications from "../notifications.js";
+import type * as orders_ingest from "../orders/ingest.js";
+import type * as orders_mutations from "../orders/mutations.js";
+import type * as orders_queries from "../orders/queries.js";
+import type * as shopify_oauth from "../shopify/oauth.js";
+import type * as shopify_stores from "../shopify/stores.js";
+import type * as shopify_webhooks from "../shopify/webhooks.js";
+import type * as stats from "../stats.js";
+import type * as tracking from "../tracking.js";
+import type * as users from "../users.js";
+import type * as validators from "../validators.js";
+import type * as wilayas from "../wilayas.js";
+
+import type {
+  ApiFromModules,
+  FilterApi,
+  FunctionReference,
+} from "convex/server";
+
+declare const fullApi: ApiFromModules<{
+  alerts: typeof alerts;
+  auth: typeof auth;
+  carrierAccounts: typeof carrierAccounts;
+  crons: typeof crons;
+  http: typeof http;
+  "lib/access": typeof lib_access;
+  "lib/env": typeof lib_env;
+  members: typeof members;
+  merchants: typeof merchants;
+  notifications: typeof notifications;
+  "orders/ingest": typeof orders_ingest;
+  "orders/mutations": typeof orders_mutations;
+  "orders/queries": typeof orders_queries;
+  "shopify/oauth": typeof shopify_oauth;
+  "shopify/stores": typeof shopify_stores;
+  "shopify/webhooks": typeof shopify_webhooks;
+  stats: typeof stats;
+  tracking: typeof tracking;
+  users: typeof users;
+  validators: typeof validators;
+  wilayas: typeof wilayas;
+}>;
+
+/**
+ * A utility for referencing Convex functions in your app's public API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = api.myModule.myFunction;
+ * ```
+ */
+export declare const api: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "public">
+>;
+
+/**
+ * A utility for referencing Convex functions in your app's internal API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = internal.myModule.myFunction;
+ * ```
+ */
+export declare const internal: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "internal">
+>;
+
+export declare const components: {
+  auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
+  authPassword: import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
+  authUsername: import("@convex-dev/auth/components/username/_generated/component.js").ComponentApi<"authUsername">;
+};

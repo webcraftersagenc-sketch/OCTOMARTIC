@@ -15,22 +15,29 @@ import {
 export default defineSchema({
   // App-owned users table; Convex Auth 2.x components store only identities/sessions.
   users: defineTable({
-    name: v.optional(v.string()),
     email: v.optional(v.string()),
-    image: v.optional(v.string()),
+    firstName: v.optional(v.string()),
+    lastName: v.optional(v.string()),
+    phone: v.optional(v.string()),
     locale: v.optional(localeV),
+    activeMerchantId: v.optional(v.id('merchants')),
   }).index('by_email', ['email']),
 
   // ---------- Tenancy ----------
   merchants: defineTable({
     name: v.string(),
+    slug: v.string(), // store subdomain
+    plan: v.union(v.literal('trial'), v.literal('paid')),
+    trialEndsAt: v.number(),
+    orderQuota: v.number(),
+    ordersUsed: v.number(),
     locale: localeV,
     settings: v.object({
       maxCallAttempts: v.number(),
       retryDelayMinutes: v.array(v.number()),
     }),
     createdBy: v.id('users'),
-  }),
+  }).index('by_slug', ['slug']),
 
   memberships: defineTable({
     merchantId: v.id('merchants'),
@@ -74,6 +81,7 @@ export default defineSchema({
     storeId: v.id('shopifyStores'),
     merchantId: v.id('merchants'),
     webhookId: v.string(),
+    nextAttemptAt: v.optional(v.number()),
     topic: v.string(),
     payload: v.string(),
     status: v.union(v.literal('received'), v.literal('processed'), v.literal('failed')),
@@ -81,7 +89,7 @@ export default defineSchema({
     error: v.optional(v.string()),
   })
     .index('by_webhook_id', ['webhookId'])
-    .index('by_status', ['status']),
+    .index('by_status', ['status', 'nextAttemptAt']),
 
   // ---------- Reference data ----------
   wilayas: defineTable({
@@ -127,8 +135,10 @@ export default defineSchema({
     }),
     wilayaCode: v.optional(v.number()),
     communeId: v.optional(v.id('communes')),
+    communeName: v.optional(v.string()),
     addressLine: v.string(),
     deliveryType: deliveryTypeV,
+    note: v.optional(v.string()),
     items: v.array(
       v.object({
         externalLineId: v.string(),
@@ -151,6 +161,7 @@ export default defineSchema({
     lockedUntil: v.optional(v.number()),
     assignedTo: v.optional(v.id('users')),
   })
+    .index('by_merchant', ['merchantId'])
     .index('by_merchant_external', ['merchantId', 'source', 'externalId'])
     .index('by_merchant_confirmation', ['merchantId', 'confirmationStatus', 'nextCallAt'])
     .index('by_merchant_confirmation_wilaya', ['merchantId', 'confirmationStatus', 'wilayaCode'])
@@ -195,12 +206,16 @@ export default defineSchema({
     status: shippingStatusV,
     lastStatusChangeAt: v.number(),
     lastCheckedAt: v.optional(v.number()),
-    nextCheckAt: v.number(),
+    nextCheckAt: v.optional(v.number()), // undefined = no more polling
     consecutiveFailures: v.number(),
+    lastError: v.optional(v.string()),
+    stalledAlerted: v.optional(v.boolean()),
   })
     .index('by_order', ['orderId'])
     .index('by_carrier_tracking', ['carrier', 'trackingId'])
-    .index('by_next_check', ['nextCheckAt']),
+    .index('by_next_check', ['nextCheckAt'])
+    .index('by_merchant', ['merchantId'])
+    .index('by_status_change', ['status', 'lastStatusChangeAt']),
 
   shipmentEvents: defineTable({
     shipmentId: v.id('shipments'),
@@ -229,5 +244,6 @@ export default defineSchema({
     status: v.union(v.literal('queued'), v.literal('sent'), v.literal('failed')),
     attempts: v.number(),
     error: v.optional(v.string()),
+    text: v.optional(v.string()),
   }).index('by_merchant', ['merchantId']),
 });
