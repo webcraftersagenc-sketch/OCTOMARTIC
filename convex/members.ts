@@ -64,7 +64,7 @@ export const createInvitation = internalMutation({
     const { merchantId, role } = await requireMember(ctx, 'manager');
     if (args.role === 'owner' && role !== 'owner') throw appError('FORBIDDEN', 'Only owners can invite owners');
     const email = args.email.trim().toLowerCase();
-    if (!/^[^s@]+@[^s@]+.[^s@]+$/.test(email)) throw appError('INVALID_INPUT', 'email_invalid');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw appError('INVALID_INPUT', 'email_invalid');
     await ctx.db.insert('invitations', { merchantId, email, role: args.role, tokenHash: args.tokenHash, expiresAt: Date.now() + INVITE_TTL_MS, status: 'pending' });
     return null;
   },

@@ -140,7 +140,7 @@ check('other merchant sees no orders', otherList.page.length === 0, otherList.pa
 await expectError('signed-out user rejected', new ConvexHttpClient(URL_).query(api.orders.queries.counts, {}), 'UNAUTHENTICATED');
 
 // ---------------------------------------------------------------- roles & invitations
-const { token } = await owner.client.action(api.members.invite, { email: 'agent@test.dz', role: 'agent' });
+const { token } = await owner.client.action(api.members.invite, { email: 'sara.agent@test.dz', role: 'agent' });
 const agent = await signUp('agent');
 await agent.client.mutation(api.members.acceptInvitation, { token });
 const agentMe = await agent.client.query(api.users.me, {});
