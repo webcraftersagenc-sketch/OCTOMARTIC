@@ -3,6 +3,7 @@ import type { Messages } from './ar';
 
 export const fr: Messages = {
   nav: {
+    payments: 'Paiements',
     faq: 'FAQ',
     contact: 'Contact',
     startNow: 'Commencer',

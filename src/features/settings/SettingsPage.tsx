@@ -3,7 +3,6 @@ import { Save } from 'lucide-react';
 import { useMutation } from 'convex/react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@convex/_generated/api';
-import { ComingSoon } from '@/components/data/ComingSoon';
 import { ErrorText } from '@/components/data/ErrorText';
 import { PageTabs } from '@/components/data/PageTabs';
 import { Button } from '@/components/ui/button';
@@ -12,6 +11,7 @@ import { Field, Input, PasswordInput } from '@/components/ui/input';
 import { useMe } from '@/hooks/useMe';
 import { useTab } from '@/hooks/useTab';
 import { errorCode } from '@/lib/errors';
+import { PaymentTab } from './PaymentTab';
 
 const TABS = ['userInfo', 'payment'] as const;
 type Me = NonNullable<ReturnType<typeof useMe>>;
@@ -24,7 +24,7 @@ export function SettingsPage() {
     <>
       <PageTabs tabs={TABS.map((k) => ({ key: k, label: t(`settings.${k}`) }))} value={tab} onChange={setTab} />
       {tab === 'payment' ? (
-        <ComingSoon />
+        me ? <PaymentTab canManage={Boolean(me.merchant) && (me.role === 'owner' || me.role === 'manager')} /> : null
       ) : me ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <ProfileCard me={me} />

@@ -2,6 +2,7 @@ import { arApp } from './ar.app';
 
 export const ar = {
   nav: {
+    payments: 'المدفوعات',
     faq: 'الأسئلة الشائعة',
     contact: 'تواصل معنا',
     startNow: 'ابدأ الآن',

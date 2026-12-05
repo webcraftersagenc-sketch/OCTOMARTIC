@@ -29,6 +29,9 @@ export default defineSchema({
     slug: v.string(), // store subdomain
     plan: v.union(v.literal('trial'), v.literal('paid')),
     trialEndsAt: v.number(),
+    /** Paid plan id from shared/billing PLANS, and when the paid period ends. */
+    planId: v.optional(v.string()),
+    planEndsAt: v.optional(v.number()),
     orderQuota: v.number(),
     ordersUsed: v.number(),
     locale: localeV,
@@ -38,6 +41,25 @@ export default defineSchema({
     }),
     createdBy: v.id('users'),
   }).index('by_slug', ['slug']),
+
+  // Manual subscription payments (BaridiMob, CCP, Binance Pay), approved by a platform admin.
+  payments: defineTable({
+    merchantId: v.id('merchants'),
+    submittedBy: v.id('users'),
+    planId: v.string(),
+    months: v.number(),
+    method: v.union(v.literal('baridimob'), v.literal('ccp'), v.literal('binance')),
+    amountDzd: v.number(),
+    amountUsdt: v.optional(v.number()),
+    reference: v.string(),
+    receiptId: v.optional(v.id('_storage')),
+    status: v.union(v.literal('pending'), v.literal('approved'), v.literal('rejected')),
+    reviewedBy: v.optional(v.id('users')),
+    reviewedAt: v.optional(v.number()),
+    note: v.optional(v.string()),
+  })
+    .index('by_merchant', ['merchantId'])
+    .index('by_status', ['status']),
 
   memberships: defineTable({
     merchantId: v.id('merchants'),

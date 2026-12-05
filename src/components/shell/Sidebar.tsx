@@ -1,6 +1,8 @@
 import { NavLink } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Smartphone, Wallet } from 'lucide-react';
+import { ShieldCheck, Smartphone, Wallet } from 'lucide-react';
+import { useQuery } from 'convex/react';
+import { api } from '@convex/_generated/api';
 import { APP_NAV } from '@/config/navigation';
 import { cn } from '@/lib/utils';
 import { Logo } from './Logo';
@@ -10,6 +12,8 @@ import { Logo } from './Logo';
  */
 export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
   const { t } = useTranslation();
+  const isAdmin = useQuery(api.billing.isPlatformAdmin);
+  const nav = isAdmin ? [...APP_NAV, { to: '/app/admin/payments', labelKey: 'nav.payments' as const, icon: ShieldCheck }] : APP_NAV;
   return (
     <aside
       className={cn(
@@ -22,7 +26,7 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () =>
         <Logo withName nameClassName="md:hidden md:group-hover/sidebar:inline" />
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-2.5 py-4">
-        {APP_NAV.map(({ to, labelKey, icon: Icon }) => (
+        {nav.map(({ to, labelKey, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
