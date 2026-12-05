@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMutation } from 'convex/react';
+import { useMutation, useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@convex/_generated/api';
 import type { Id } from '@convex/_generated/dataModel';
@@ -19,6 +19,7 @@ const EMPTY = {
   addressLine: '',
   deliveryType: 'home' as 'home' | 'stopdesk',
   product: '',
+  sku: '',
   quantity: 1,
   unitPrice: 0,
   shippingFee: 0,
@@ -29,6 +30,8 @@ export function NewOrderDialog({ open, onClose, onCreated }: { open: boolean; on
   const { t, i18n } = useTranslation();
   const createManual = useMutation(api.orders.mutations.createManual);
   const [form, setForm] = useState(EMPTY);
+  const stock = useQuery(api.stock.list, open ? {} : 'skip');
+  const stocked = (stock ?? []).filter((p) => p.sku);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof typeof EMPTY>(k: K, v: (typeof EMPTY)[K]) => setForm((f) => ({ ...f, [k]: v }));
@@ -46,6 +49,7 @@ export function NewOrderDialog({ open, onClose, onCreated }: { open: boolean; on
               ...form,
               communeName: form.communeName || undefined,
               note: form.note || undefined,
+              sku: form.sku || undefined,
             });
             setForm(EMPTY);
             onCreated(id);
@@ -71,6 +75,27 @@ export function NewOrderDialog({ open, onClose, onCreated }: { open: boolean; on
             </Select>
           )}
         </Field>
+        {stocked.length > 0 ? (
+          <Field label={t('stockX.pickFromStock')}>
+            {(id) => (
+              <Select
+                id={id}
+                value={form.sku}
+                onChange={(e) => {
+                  const p = stocked.find((x) => x.sku === e.target.value);
+                  setForm((f) => (p ? { ...f, sku: p.sku ?? '', product: p.name, unitPrice: p.sellPrice } : { ...f, sku: '' }));
+                }}
+              >
+                <option value="">{t('stockX.otherProduct')}</option>
+                {stocked.map((p) => (
+                  <option key={p._id} value={p.sku ?? ''} disabled={p.quantity <= 0}>
+                    {p.name} ({p.quantity})
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        ) : null}
         <Field label={t('ordersX.product')}>{(id) => <Input id={id} required value={form.product} onChange={(e) => set('product', e.target.value)} />}</Field>
         <div className="grid grid-cols-3 gap-3">
           <Field label={t('call.qty')}>{(id) => <Input id={id} type="number" min={1} value={form.quantity} onChange={(e) => set('quantity', Number(e.target.value) || 1)} />}</Field>

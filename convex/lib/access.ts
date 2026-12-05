@@ -55,7 +55,7 @@ export async function requireMember(ctx: QueryCtx | MutationCtx, minRole: Role =
 }
 
 /** Loads a document and checks it belongs to the caller's merchant. */
-export async function getOwned<T extends 'orders' | 'shipments' | 'callAttempts' | 'shopifyStores' | 'carrierAccounts' | 'alerts'>(
+export async function getOwned<T extends 'orders' | 'shipments' | 'callAttempts' | 'shopifyStores' | 'carrierAccounts' | 'alerts' | 'products'>(
   ctx: QueryCtx | MutationCtx,
   merchantId: Id<'merchants'>,
   id: Id<T>,

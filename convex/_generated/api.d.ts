@@ -26,6 +26,7 @@ import type * as shopify_oauth from "../shopify/oauth.js";
 import type * as shopify_stores from "../shopify/stores.js";
 import type * as shopify_webhooks from "../shopify/webhooks.js";
 import type * as stats from "../stats.js";
+import type * as stock from "../stock.js";
 import type * as tracking from "../tracking.js";
 import type * as users from "../users.js";
 import type * as validators from "../validators.js";
@@ -56,6 +57,7 @@ declare const fullApi: ApiFromModules<{
   "shopify/stores": typeof shopify_stores;
   "shopify/webhooks": typeof shopify_webhooks;
   stats: typeof stats;
+  stock: typeof stock;
   tracking: typeof tracking;
   users: typeof users;
   validators: typeof validators;

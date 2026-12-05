@@ -2,12 +2,14 @@ import { v } from 'convex/values';
 import { normalizeAlgerianPhone } from '../../shared/phone';
 import { nextCallAt } from '../../shared/scheduling';
 import { WILAYA_COUNT } from '../../shared/wilayas';
+import { normalizeSku } from '../../shared/stock';
 import { randomToken } from '../../shared/crypto';
 import type { Doc, Id } from '../_generated/dataModel';
 import { mutation, type MutationCtx } from '../_generated/server';
 import { internal } from '../_generated/api';
 import { appError, getOwned, requireMember } from '../lib/access';
 import { callOutcomeV, deliveryTypeV } from '../validators';
+import { deductForOrder } from '../stock';
 import { ingestOrderDraft } from './ingest';
 
 const LOCK_MS = 5 * 60_000;
@@ -29,6 +31,8 @@ export const createManual = mutation({
     addressLine: v.string(),
     deliveryType: deliveryTypeV,
     product: v.string(),
+    /** SKU of a stock product, so confirming the order takes it out of stock. */
+    sku: v.optional(v.string()),
     quantity: v.number(),
     unitPrice: v.number(),
     shippingFee: v.number(),
@@ -40,6 +44,7 @@ export const createManual = mutation({
     if (args.wilayaCode < 1 || args.wilayaCode > WILAYA_COUNT) throw appError('INVALID_INPUT', 'wilaya_invalid');
     if (!Number.isInteger(args.quantity) || args.quantity < 1) throw appError('INVALID_INPUT', 'quantity_invalid');
     if (args.unitPrice < 0 || args.shippingFee < 0) throw appError('INVALID_INPUT', 'price_invalid');
+    const sku = normalizeSku(args.sku);
     const id = randomToken(8);
     const result = await ingestOrderDraft(ctx, {
       merchantId,
@@ -56,7 +61,15 @@ export const createManual = mutation({
         addressLine: args.addressLine.trim(),
         deliveryType: args.deliveryType,
         note: args.note?.trim() || undefined,
-        items: [{ externalLineId: '1', title: args.product.trim(), quantity: args.quantity, unitPrice: Math.round(args.unitPrice) }],
+        items: [
+          {
+            externalLineId: '1',
+            title: args.product.trim(),
+            sku,
+            quantity: args.quantity,
+            unitPrice: Math.round(args.unitPrice),
+          },
+        ],
         shippingFee: Math.round(args.shippingFee),
         total: Math.round(args.unitPrice) * args.quantity + Math.round(args.shippingFee),
       },
@@ -144,6 +157,7 @@ export const logCall = mutation({
     await ctx.db.patch(order._id, { ...patch, callAttempts: attempts, lockedBy: undefined, lockedUntil: undefined });
     await logEvent(ctx, order, userId, 'call', { outcome: args.outcome, attempt: attempts, note });
 
+    if (args.outcome === 'confirmed') await deductForOrder(ctx, order, userId);
     if (args.outcome === 'confirmed' && order.customer.phone) {
       await ctx.scheduler.runAfter(0, internal.notifications.send, {
         merchantId,

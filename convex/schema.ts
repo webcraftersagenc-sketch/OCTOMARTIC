@@ -213,6 +213,44 @@ export default defineSchema({
     .index('by_order', ['orderId'])
     .index('by_merchant_agent', ['merchantId', 'agentId']),
 
+  // ---------- Stock ----------
+  products: defineTable({
+    merchantId: v.id('merchants'),
+    name: v.string(),
+    /** Normalized (upper-case) and unique per merchant when set; matched against order line SKUs. */
+    sku: v.optional(v.string()),
+    category: v.optional(v.string()),
+    buyPrice: v.number(),
+    sellPrice: v.number(),
+    quantity: v.number(),
+    lowStockAt: v.number(),
+    imageId: v.optional(v.id('_storage')),
+  })
+    .index('by_merchant', ['merchantId'])
+    .index('by_merchant_sku', ['merchantId', 'sku']),
+
+  stockMovements: defineTable({
+    merchantId: v.id('merchants'),
+    productId: v.id('products'),
+    delta: v.number(),
+    quantityAfter: v.number(),
+    reason: v.union(
+      v.literal('initial'),
+      v.literal('restock'),
+      v.literal('adjust'),
+      v.literal('order'),
+      v.literal('return'),
+      v.literal('import'),
+      v.literal('damaged'),
+    ),
+    actorId: v.optional(v.id('users')),
+    orderId: v.optional(v.id('orders')),
+    note: v.optional(v.string()),
+  })
+    .index('by_product', ['productId'])
+    .index('by_merchant', ['merchantId'])
+    .index('by_order', ['orderId']),
+
   // ---------- Carriers & tracking ----------
   carrierAccounts: defineTable({
     merchantId: v.id('merchants'),
