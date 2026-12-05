@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { MessageCircle, Phone, Printer, RefreshCw } from 'lucide-react';
-import { useMutation, useQuery } from 'convex/react';
+import { MessageCircle, Phone, Printer, RefreshCw, Send } from 'lucide-react';
+import { useAction, useMutation, useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '@convex/_generated/api';
@@ -17,7 +17,8 @@ import { Sheet } from '@/components/ui/sheet';
 import { useMe } from '@/hooks/useMe';
 import { useNow } from '@/hooks/useNow';
 import { errorCode } from '@/lib/errors';
-import { CARRIER_CATALOG } from '@shared/carriers/catalog';
+import { CARRIER_CATALOG, carrierInfo } from '@shared/carriers/catalog';
+import { canUpload } from '@shared/carriers/upload';
 import { carrierName, errorLabel, formatDateTime, formatDzd, toLocalInput, wilayaLabel } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -365,44 +366,110 @@ function ShipmentBox({ orderId, shipment }: { orderId: Id<'orders'>; shipment: O
           {shipment.lastError ? <p className="w-full text-xs text-destructive">{errorLabel(shipment.lastError)}</p> : null}
         </div>
       ) : (
-        <form
-          className="flex flex-wrap gap-2"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setError(null);
-            try {
-              await addTracking({ orderId, carrier, trackingId });
-              setTrackingId('');
-            } catch (err) {
-              setError(errorCode(err));
-            }
-          }}
-        >
-          <Input dir="ltr" placeholder={t('call.trackingNumber')} value={trackingId} onChange={(e) => setTrackingId(e.target.value)} className="w-56" />
-          <Select value={carrier} onChange={(e) => setPicked(e.target.value)} className="w-48" aria-label={t('orders.carrier')} dir="ltr">
-            {connected.length > 0 ? (
-              <optgroup label={t('deliveryX.connected')}>
-                {connected.map((id) => (
-                  <option key={id} value={id}>
-                    {carrierName(id)}
+        <>
+          {(accounts ?? []).some((a) => a.carrier === carrier) && canUpload(carrierInfo(carrier)?.platform ?? 'procolis') ? <UploadBox orderId={orderId} carrier={carrier} /> : null}
+          <form
+            className="flex flex-wrap gap-2"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setError(null);
+              try {
+                await addTracking({ orderId, carrier, trackingId });
+                setTrackingId('');
+              } catch (err) {
+                setError(errorCode(err));
+              }
+            }}
+          >
+            <Input dir="ltr" placeholder={t('call.trackingNumber')} value={trackingId} onChange={(e) => setTrackingId(e.target.value)} className="w-56" />
+            <Select value={carrier} onChange={(e) => setPicked(e.target.value)} className="w-48" aria-label={t('orders.carrier')} dir="ltr">
+              {connected.length > 0 ? (
+                <optgroup label={t('deliveryX.connected')}>
+                  {connected.map((id) => (
+                    <option key={id} value={id}>
+                      {carrierName(id)}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
+              <optgroup label={t('deliveryX.all')}>
+                {CARRIER_CATALOG.filter((c) => !connected.includes(c.id)).map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
                   </option>
                 ))}
               </optgroup>
-            ) : null}
-            <optgroup label={t('deliveryX.all')}>
-              {CARRIER_CATALOG.filter((c) => !connected.includes(c.id)).map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </optgroup>
-          </Select>
-          <Button type="submit">{t('call.addTracking')}</Button>
-          <div className="w-full">
-            <ErrorText code={error} />
-          </div>
-        </form>
+            </Select>
+            <Button type="submit">{t('call.addTracking')}</Button>
+            <div className="w-full">
+              <ErrorText code={error} />
+            </div>
+          </form>
+        </>
       )}
     </section>
+  );
+}
+
+/** One-click parcel creation at the delivery company (Yalidine / EcoTrack platforms). */
+function UploadBox({ orderId, carrier }: { orderId: Id<'orders'>; carrier: string }) {
+  const { t } = useTranslation();
+  const send = useAction(api.carrierUpload.send);
+  const updateSettings = useMutation(api.merchants.updateSettings);
+  const me = useMe();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [origin, setOrigin] = useState<number | undefined>(me?.merchant?.settings.originWilayaCode);
+
+  const run = async () => {
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const res = await send({ orderId, carrier });
+      if (!res.ok) {
+        setError(res.error);
+        setMessage(res.message ?? null);
+      }
+    } catch (err) {
+      setError(errorCode(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mb-3 grid gap-2 rounded-lg bg-primary/5 p-3">
+      <Button type="button" onClick={run} disabled={busy} className="justify-self-start">
+        <Send /> {busy ? t('upload.sending') : t('upload.sendTo', { carrier: carrierName(carrier) })}
+      </Button>
+      {error === 'origin_required' ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span>{t('upload.origin')}</span>
+          <WilayaSelect value={origin} onChange={setOrigin} className="h-9 w-48" />
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={!origin}
+            onClick={async () => {
+              if (!origin) return;
+              await updateSettings({ originWilayaCode: origin });
+              await run();
+            }}
+          >
+            {t('upload.saveOrigin')}
+          </Button>
+        </div>
+      ) : null}
+      <ErrorText code={error === 'origin_required' ? null : error} />
+      {message ? (
+        <p className="text-xs text-destructive" dir="auto">
+          {message}
+        </p>
+      ) : null}
+      <p className="text-xs text-muted-foreground">{t('upload.or')}</p>
+    </div>
   );
 }

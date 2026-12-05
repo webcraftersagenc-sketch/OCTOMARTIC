@@ -12,6 +12,7 @@ import type * as alerts from "../alerts.js";
 import type * as auth from "../auth.js";
 import type * as billing from "../billing.js";
 import type * as carrierAccounts from "../carrierAccounts.js";
+import type * as carrierUpload from "../carrierUpload.js";
 import type * as crons from "../crons.js";
 import type * as http from "../http.js";
 import type * as labels from "../labels.js";
@@ -44,6 +45,7 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   billing: typeof billing;
   carrierAccounts: typeof carrierAccounts;
+  carrierUpload: typeof carrierUpload;
   crons: typeof crons;
   http: typeof http;
   labels: typeof labels;

@@ -38,6 +38,8 @@ export default defineSchema({
     settings: v.object({
       maxCallAttempts: v.number(),
       retryDelayMinutes: v.array(v.number()),
+      /** Wilaya parcels leave from, needed to create parcels at some carriers. */
+      originWilayaCode: v.optional(v.number()),
     }),
     createdBy: v.id('users'),
   }).index('by_slug', ['slug']),
@@ -266,7 +268,7 @@ export default defineSchema({
     orderId: v.id('orders'),
     carrier: carrierV,
     trackingId: v.string(),
-    trackingSource: v.union(v.literal('manual'), v.literal('shopify_fulfillment')),
+    trackingSource: v.union(v.literal('manual'), v.literal('shopify_fulfillment'), v.literal('carrier_api')),
     rawStatus: v.optional(v.string()),
     status: shippingStatusV,
     lastStatusChangeAt: v.number(),

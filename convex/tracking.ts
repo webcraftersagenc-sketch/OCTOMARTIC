@@ -8,12 +8,45 @@ import { failureBackoff, STALLED_AFTER_MS, TERMINAL_SHIPPING, trackingInterval }
 import type { ShippingStatus } from '../shared/statuses';
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import { internalAction, internalMutation, internalQuery, mutation, query } from './_generated/server';
+import { internalAction, internalMutation, internalQuery, mutation, query, type MutationCtx } from './_generated/server';
 import { appError, getOwned, requireMember } from './lib/access';
 import { requireEnv } from './lib/env';
 import { carrierV, shippingStatusV } from './validators';
 
 const POLL_BATCH = 25;
+
+/** Creates the order's shipment, marks it shipped and starts tracking. One shipment per order. */
+export async function insertShipment(
+  ctx: MutationCtx,
+  args: {
+    merchantId: Id<'merchants'>;
+    userId: Id<'users'>;
+    order: Doc<'orders'>;
+    carrier: string;
+    trackingId: string;
+    source: Doc<'shipments'>['trackingSource'];
+  },
+): Promise<Id<'shipments'>> {
+  const { merchantId, userId, order, trackingId } = args;
+  const existing = await ctx.db.query('shipments').withIndex('by_order', (q) => q.eq('orderId', order._id)).first();
+  if (existing) throw appError('CONFLICT', 'shipment_exists');
+  const now = Date.now();
+  const shipmentId = await ctx.db.insert('shipments', {
+    merchantId,
+    orderId: order._id,
+    carrier: args.carrier,
+    trackingId,
+    trackingSource: args.source,
+    status: 'shipped',
+    lastStatusChangeAt: now,
+    nextCheckAt: now,
+    consecutiveFailures: 0,
+  });
+  await ctx.db.patch(order._id, { shippingStatus: 'shipped' });
+  await ctx.db.insert('orderEvents', { merchantId, orderId: order._id, actorId: userId, type: 'tracking_added', data: JSON.stringify({ trackingId, carrier: args.carrier }) });
+  await ctx.scheduler.runAfter(0, internal.tracking.pollOne, { shipmentId });
+  return shipmentId;
+}
 
 /** Manual tracking number entry (phase 1: shipments are created in the carrier's own system). */
 export const addTracking = mutation({
@@ -26,24 +59,7 @@ export const addTracking = mutation({
     // Maystro ids are UUIDs, Procolis uses the merchant's own reference: allow . _ / too.
     if (!/^[A-Za-z0-9][A-Za-z0-9._/-]{2,63}$/.test(trackingId)) throw appError('INVALID_INPUT', 'tracking_invalid');
     if (order.confirmationStatus !== 'confirmed') throw appError('CONFLICT', 'order_not_confirmed');
-    const existing = await ctx.db.query('shipments').withIndex('by_order', (q) => q.eq('orderId', order._id)).first();
-    if (existing) throw appError('CONFLICT', 'shipment_exists');
-    const now = Date.now();
-    const shipmentId = await ctx.db.insert('shipments', {
-      merchantId,
-      orderId: order._id,
-      carrier: args.carrier,
-      trackingId,
-      trackingSource: 'manual',
-      status: 'shipped',
-      lastStatusChangeAt: now,
-      nextCheckAt: now,
-      consecutiveFailures: 0,
-    });
-    await ctx.db.patch(order._id, { shippingStatus: 'shipped' });
-    await ctx.db.insert('orderEvents', { merchantId, orderId: order._id, actorId: userId, type: 'tracking_added', data: JSON.stringify({ trackingId, carrier: args.carrier }) });
-    await ctx.scheduler.runAfter(0, internal.tracking.pollOne, { shipmentId });
-    return shipmentId;
+    return await insertShipment(ctx, { merchantId, userId, order, carrier: args.carrier, trackingId, source: 'manual' });
   },
 });
 

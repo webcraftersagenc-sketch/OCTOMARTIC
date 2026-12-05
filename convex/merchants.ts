@@ -1,4 +1,5 @@
 import { v } from 'convex/values';
+import { WILAYA_COUNT } from '../shared/wilayas';
 import { normalizeAlgerianPhone } from '../shared/phone';
 import { DEFAULT_MAX_CALL_ATTEMPTS, DEFAULT_RETRY_DELAYS_MINUTES } from '../shared/scheduling';
 import { storeSlugSchema } from '../shared/schemas/auth';
@@ -84,18 +85,22 @@ export const updateSettings = mutation({
     name: v.optional(v.string()),
     maxCallAttempts: v.optional(v.number()),
     retryDelayMinutes: v.optional(v.array(v.number())),
+    originWilayaCode: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const { merchant } = await requireMember(ctx, 'manager');
     const max = args.maxCallAttempts ?? merchant.settings.maxCallAttempts;
     const delays = args.retryDelayMinutes ?? merchant.settings.retryDelayMinutes;
     if (!Number.isInteger(max) || max < 1 || max > 20) throw appError('INVALID_INPUT', 'maxCallAttempts must be 1–20');
+    if (args.originWilayaCode !== undefined && (!Number.isInteger(args.originWilayaCode) || args.originWilayaCode < 1 || args.originWilayaCode > WILAYA_COUNT)) {
+      throw appError('INVALID_INPUT', 'wilaya_invalid');
+    }
     if (delays.length === 0 || delays.some((d) => !Number.isFinite(d) || d < 1 || d > 7 * 24 * 60)) {
       throw appError('INVALID_INPUT', 'retry delays must be 1 minute – 7 days');
     }
     await ctx.db.patch(merchant._id, {
       ...(args.name ? { name: args.name.trim().slice(0, 80) } : {}),
-      settings: { maxCallAttempts: max, retryDelayMinutes: delays },
+      settings: { ...merchant.settings, maxCallAttempts: max, retryDelayMinutes: delays, ...(args.originWilayaCode !== undefined ? { originWilayaCode: args.originWilayaCode } : {}) },
     });
     return null;
   },

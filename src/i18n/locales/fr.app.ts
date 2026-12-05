@@ -2,6 +2,12 @@ import type { arApp } from './ar.app';
 
 export const frApp: typeof arApp = {
   errors: {
+    upload_unsupported: "L'envoi automatique est disponible pour les sociétés Yalidine et EcoTrack uniquement.",
+    commune_required: "Ajoutez la commune de la commande avant l'envoi.",
+    origin_required: "Choisissez d'abord la wilaya de départ (entrepôt).",
+    stopdesk_unsupported: "L'envoi automatique en Stop desk n'est pas encore disponible pour cette société. Saisissez le suivi manuellement.",
+    carrier_auth: 'Le transporteur a refusé vos identifiants. Mettez-les à jour dans Livraison.',
+    carrier_refused: 'Le transporteur a refusé la commande.',
     image_invalid: 'Choisissez une image de 3 Mo maximum.',
     name_required: 'Le nom du produit est requis.',
     sku_invalid: 'La référence (SKU) accepte lettres latines, chiffres et . _ / - uniquement.',
@@ -255,6 +261,14 @@ export const frApp: typeof arApp = {
     by: 'par {{name}}',
     viewOnly: 'Lecture seule : seuls le propriétaire et les managers modifient le stock.',
   },
+  upload: {
+    sendTo: 'Envoyer à {{carrier}}',
+    sending: 'Envoi…',
+    sent: 'Colis créé chez {{carrier}} : {{tracking}}',
+    origin: 'Wilaya de départ (entrepôt)',
+    saveOrigin: 'Enregistrer',
+    or: 'ou saisissez le suivi manuellement :',
+  },
   labels: {
     title: 'Impression des étiquettes',
     printLabels: 'Imprimer les étiquettes',
@@ -409,7 +423,7 @@ export const frApp: typeof arApp = {
       'Alertes retours et pertes',
       'Statistiques et profits',
       'Gestion de stock avec alertes',
-      'Envoi auto aux transporteurs (bientôt)',
+      'Envoi auto aux transporteurs (Yalidine, EcoTrack)',
       "Étiquettes d'expédition avec code-barres",
       'Livreurs internes (bientôt)',
     ],

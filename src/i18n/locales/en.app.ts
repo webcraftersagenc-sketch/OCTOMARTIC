@@ -2,6 +2,12 @@ import type { arApp } from './ar.app';
 
 export const enApp: typeof arApp = {
   errors: {
+    upload_unsupported: 'Automatic upload is available for Yalidine and EcoTrack companies only.',
+    commune_required: 'Add the commune to the order before sending it.',
+    origin_required: 'Choose the wilaya you ship from (warehouse) first.',
+    stopdesk_unsupported: 'Automatic stop-desk upload is not available for this company yet. Add the tracking number manually.',
+    carrier_auth: 'The carrier rejected your credentials. Update them on the Delivery page.',
+    carrier_refused: 'The carrier refused the order.',
     image_invalid: 'Choose an image of 3 MB or less.',
     name_required: 'Product name is required.',
     sku_invalid: 'SKU accepts Latin letters, digits and . _ / - only.',
@@ -255,6 +261,14 @@ export const enApp: typeof arApp = {
     by: 'by {{name}}',
     viewOnly: 'View only: the owner and managers can change stock.',
   },
+  upload: {
+    sendTo: 'Send to {{carrier}}',
+    sending: 'Sending…',
+    sent: 'Parcel created at {{carrier}}: {{tracking}}',
+    origin: 'Ship-from wilaya (warehouse)',
+    saveOrigin: 'Save',
+    or: 'or add the tracking number manually:',
+  },
   labels: {
     title: 'Shipping labels',
     printLabels: 'Print labels',
@@ -409,7 +423,7 @@ export const enApp: typeof arApp = {
       'Return and lost-order alerts',
       'Statistics and profit',
       'Stock management with alerts',
-      'Auto-upload to carriers (soon)',
+      'Auto-upload to carriers (Yalidine, EcoTrack)',
       'Shipping labels with barcodes',
       'Own delivery team (soon)',
     ],
