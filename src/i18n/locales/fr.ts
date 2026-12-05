@@ -3,6 +3,10 @@ import type { Messages } from './ar';
 
 export const fr: Messages = {
   nav: {
+    faq: 'FAQ',
+    contact: 'Contact',
+    startNow: 'Commencer',
+    toggleTheme: 'Changer de thème',
     home: 'Accueil',
     features: 'Fonctionnalités',
     pricing: 'Tarifs',

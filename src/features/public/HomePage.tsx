@@ -1,24 +1,37 @@
 import { useEffect, useState } from 'react';
 import {
+  ArrowUUpLeft,
+  ChartBar,
   ChartLineUp,
   CheckCircle,
   ClipboardText,
+  Clock,
+  Headset,
+  Lightning,
+  MapPin,
   Package,
-  PhoneCall,
+  PaperPlaneTilt,
+  PlayCircle,
+  Plus,
   ShieldCheck,
-  Storefront,
+  ShoppingCart,
   Truck,
   UsersThree,
-  ArrowUUpLeft,
-  Coins,
   type Icon as PhosphorIcon,
 } from '@phosphor-icons/react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { CARRIER_CATALOG } from '@shared/carriers/catalog';
-import { WILAYAS, WILAYA_COUNT, wilayaName } from '@shared/wilayas';
+import { WILAYAS, wilayaName } from '@shared/wilayas';
+import { ForwardArrow } from '@/components/layout/PublicLayout';
 import { cn } from '@/lib/utils';
 import { FeatureGrid } from './FeatureGrid';
+
+/**
+ * Optional hero background artwork (served from /public). When set, it replaces the
+ * HTML illustration on the hero's visual side.
+ */
+const HERO_ART: string | null = null;
 
 type SectionKey = 'orders' | 'returns' | 'tracking' | 'team' | 'stats' | 'security';
 
@@ -32,6 +45,11 @@ const SECTIONS: { key: SectionKey; icon: PhosphorIcon }[] = [
 ];
 
 export function HomePage() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [hash]);
   return (
     <>
       <Hero />
@@ -45,6 +63,7 @@ export function HomePage() {
           <FeatureGrid />
         </div>
       </section>
+      <Faq />
       <FinalCta />
     </>
   );
@@ -54,64 +73,6 @@ function FeaturesTitle() {
   const { t } = useTranslation();
   return <h2 className="mb-8 text-center text-3xl font-bold">{t('landing.featuresTitle')}</h2>;
 }
-
-function Hero() {
-  const { t } = useTranslation();
-  return (
-    <section className="relative overflow-hidden">
-      <div className="pointer-events-none absolute -top-40 end-[-10rem] size-[34rem] rounded-full bg-primary/10 blur-3xl" />
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 md:pt-20 lg:grid-cols-[1.1fr_1fr]">
-        <div className="relative">
-          <p className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-sm text-primary">
-            <Package weight="duotone" className="size-4" />
-            {t('landing.heroBadge')}
-          </p>
-          <h1 className="mt-5 text-4xl leading-[1.15] font-bold tracking-tight text-ink text-balance md:text-[3.4rem] dark:text-foreground">
-            {t('landing.heroTitle')}
-          </h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">{t('landing.heroSubtitle')}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/signup"
-              className="rounded-xl bg-primary px-6 py-3.5 font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-primary/30 focus-visible:outline-none"
-            >
-              {t('landing.ctaPrimary')}
-            </Link>
-            <Link
-              to="/pricing"
-              className="rounded-xl border-2 border-border px-6 py-3.5 font-semibold transition hover:border-primary/50 focus-visible:ring-4 focus-visible:ring-primary/30 focus-visible:outline-none"
-            >
-              {t('landing.ctaSecondary')}
-            </Link>
-          </div>
-          <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
-            {[
-              ['+90', t('landing.statsCarriers')],
-              [String(WILAYA_COUNT), t('landing.statsWilayas')],
-              ['10', t('landing.statsTrial')],
-            ].map(([v, l]) => (
-              <div key={l} className="flex items-baseline gap-2">
-                <dt className="text-3xl font-bold text-primary tabular-nums" dir="ltr">
-                  {v}
-                </dt>
-                <dd className="text-sm text-muted-foreground">{l}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <OrderJourney />
-      </div>
-    </section>
-  );
-}
-
-const JOURNEY: { key: 'new' | 'call' | 'confirmed' | 'shipped' | 'delivered'; icon: PhosphorIcon }[] = [
-  { key: 'new', icon: Storefront },
-  { key: 'call', icon: PhoneCall },
-  { key: 'confirmed', icon: CheckCircle },
-  { key: 'shipped', icon: Truck },
-  { key: 'delivered', icon: Coins },
-];
 
 function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -124,79 +85,193 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-/** The hero's single orchestrated motion: one illustrative order moving from the store to cash in hand. */
-function OrderJourney() {
-  const { t, i18n } = useTranslation();
-  const reduced = usePrefersReducedMotion();
-  const [step, setStep] = useState(reduced ? JOURNEY.length - 1 : 0);
-  const locale = i18n.language === 'fr' || i18n.language === 'en' ? i18n.language : 'ar';
+const HIGHLIGHTS: { key: 'support' | 'security' | 'speed'; icon: PhosphorIcon }[] = [
+  { key: 'support', icon: Headset },
+  { key: 'security', icon: ShieldCheck },
+  { key: 'speed', icon: Lightning },
+];
 
+function Hero() {
+  const { t } = useTranslation();
+  return (
+    <section className="relative -mt-20 overflow-hidden bg-gradient-to-b from-[oklch(0.96_0.03_295)] via-[oklch(0.975_0.02_295)] to-background pt-20 dark:from-[oklch(0.22_0.06_290)] dark:via-[oklch(0.18_0.04_290)]">
+      {/* Decorative shapes */}
+      <div className="pointer-events-none absolute -top-56 -end-40 size-[30rem] rounded-full bg-gradient-to-br from-primary/70 to-fuchsia-400/40 blur-[2px] max-lg:hidden" />
+      <div className="pointer-events-none absolute -bottom-32 end-[30%] size-80 rounded-full bg-white/70 blur-3xl dark:bg-white/5" />
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pt-10 pb-28 md:px-6 lg:grid-cols-2 lg:pt-16">
+        <div className="relative z-10">
+          <p className="inline-flex items-center gap-3 rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-primary shadow-sm shadow-primary/10 dark:bg-white/10">
+            {t('landing.heroTag')}
+            <span className="h-4 w-px bg-primary/30" />
+            <span className="inline-flex items-center gap-1.5 font-bold text-ink dark:text-white" dir="ltr">
+              <img src="/brand/mark-128.png" alt="" className="size-5" />
+              Tawsill
+            </span>
+          </p>
+          <h1 className="mt-6 text-[2.6rem] leading-[1.2] font-bold tracking-tight text-ink sm:text-5xl lg:text-[3.6rem] dark:text-white">
+            {t('landing.heroTitleA')}{' '}
+            <span className="relative inline-block bg-gradient-to-l from-primary to-fuchsia-500 bg-clip-text text-transparent">
+              {t('landing.heroTitleB')}
+              <svg aria-hidden="true" viewBox="0 0 300 20" preserveAspectRatio="none" className="absolute -bottom-3 start-0 h-3 w-full text-primary">
+                <path d="M3 15 C 80 3, 200 3, 297 10" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+              </svg>
+            </span>
+          </h1>
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground">{t('landing.heroLead')}</p>
+          <div className="mt-9 flex flex-wrap gap-4">
+            <Link
+              to="/signup"
+              className="inline-flex items-center gap-2.5 rounded-full bg-primary px-8 py-4 text-lg font-semibold text-primary-foreground shadow-xl shadow-primary/35 transition hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-primary/30 focus-visible:outline-none"
+            >
+              {t('nav.startNow')}
+              <ForwardArrow className="size-5" />
+            </Link>
+            <a
+              href="#how"
+              className="inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-4 text-lg font-semibold text-ink shadow-lg shadow-primary/10 transition hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-primary/30 focus-visible:outline-none dark:bg-white/10 dark:text-white"
+            >
+              <PlayCircle weight="fill" className="size-6" />
+              {t('landing.howItWorks')}
+            </a>
+          </div>
+          <ul className="mt-12 grid grid-cols-3">
+            {HIGHLIGHTS.map(({ key, icon: Icon }) => (
+              <li key={key} className="flex flex-col gap-1 border-s border-primary/15 px-3 first:border-s-0 first:ps-0 sm:px-5">
+                <Icon weight="duotone" className="size-8 text-primary" />
+                <span className="mt-1 font-bold">{t(`landing.highlights.${key}.title`)}</span>
+                <span className="text-sm text-muted-foreground">{t(`landing.highlights.${key}.body`)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {HERO_ART ? <img src={HERO_ART} alt="" className="relative w-full" /> : <HeroArt />}
+      </div>
+    </section>
+  );
+}
+
+const TRACK: { key: 'ordered' | 'shipped' | 'inTransit' | 'delivered'; icon: PhosphorIcon }[] = [
+  { key: 'ordered', icon: ShoppingCart },
+  { key: 'shipped', icon: Package },
+  { key: 'inTransit', icon: Truck },
+  { key: 'delivered', icon: CheckCircle },
+];
+
+/** Illustration built in HTML: a tilted tracking window, the brand parcel, and a stat card. The tracker animates once per loop. */
+function HeroArt() {
+  const { t } = useTranslation();
+  const reduced = usePrefersReducedMotion();
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     if (reduced) return;
-    const id = window.setInterval(() => setStep((s) => (s + 1) % (JOURNEY.length + 1)), 1400);
+    const id = window.setInterval(() => setTick((s) => (s + 1) % (TRACK.length + 2)), 1300);
     return () => window.clearInterval(id);
   }, [reduced]);
-
-  const shown = reduced ? JOURNEY.length - 1 : Math.min(step, JOURNEY.length - 1);
-  const done = shown === JOURNEY.length - 1;
+  const step = reduced ? TRACK.length - 1 : Math.min(tick, TRACK.length - 1);
+  const done = step === TRACK.length - 1;
+  const popular = CARRIER_CATALOG.filter((c) => c.popular).slice(0, 3);
 
   return (
-    <figure className="relative">
-      <div className="relative rounded-[1.75rem] bg-ink p-6 text-white shadow-2xl shadow-primary/25 md:p-7">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-sm text-white/60" dir="ltr">
-              #1042
-            </p>
-            <p className="mt-1 text-xl font-semibold">أمين بن علي</p>
-            <p className="text-sm text-white/70">
-              {wilayaName(16, locale)} <span dir="ltr">· 0550 12 34 56</span>
-            </p>
-          </div>
-          <p
-            className={cn(
-              'rounded-2xl px-4 py-2 text-lg font-bold tabular-nums transition-colors duration-500',
-              done ? 'bg-saffron text-ink' : 'bg-white/10 text-white',
-            )}
-            dir="ltr"
-          >
-            3 500 DA
-          </p>
-        </div>
+    <div aria-hidden="true" className="relative mx-auto w-full max-w-xl lg:max-w-none">
+      {/* Dotted globe */}
+      <div className="absolute inset-x-[8%] top-0 aspect-square rounded-full bg-[radial-gradient(circle,oklch(0.6_0.15_295/0.35)_1.2px,transparent_1.6px)] [background-size:12px_12px] [mask-image:radial-gradient(circle,black_45%,transparent_70%)]" />
+      <MapPin weight="fill" className="absolute top-[6%] start-[38%] size-9 text-primary drop-shadow-lg" />
+      <MapPin weight="fill" className="absolute top-[30%] start-[8%] size-12 text-primary drop-shadow-lg" />
+      <PaperPlaneTilt weight="fill" className="absolute top-[2%] start-[4%] size-16 -scale-x-100 text-primary drop-shadow-xl rtl:scale-x-100" />
 
-        <ol className="mt-7 space-y-1">
-          {JOURNEY.map(({ key, icon: Icon }, i) => {
-            const state = i < shown ? 'past' : i === shown ? 'now' : 'next';
-            return (
-              <li key={key} className="relative flex items-center gap-4 py-2">
-                {i < JOURNEY.length - 1 ? (
-                  <span
-                    className={cn(
-                      'absolute start-[1.2rem] top-11 h-[calc(100%-1.75rem)] w-0.5 rounded transition-colors duration-500',
-                      i < shown ? 'bg-primary' : 'bg-white/15',
-                    )}
-                  />
-                ) : null}
-                <span
-                  className={cn(
-                    'relative z-10 grid size-10 shrink-0 place-items-center rounded-full transition-all duration-500',
-                    state === 'next' && 'bg-white/8 text-white/40',
-                    state === 'past' && 'bg-primary text-white',
-                    state === 'now' && (i === JOURNEY.length - 1 ? 'scale-110 bg-saffron text-ink' : 'scale-110 bg-white text-ink'),
-                  )}
-                >
-                  <Icon weight={state === 'next' ? 'regular' : 'fill'} className="size-5" />
-                </span>
-                <span className={cn('text-[0.95rem] transition-colors duration-500', state === 'next' ? 'text-white/40' : 'text-white')}>
-                  {t(`landing.journey.${key}`)}
-                </span>
-              </li>
-            );
-          })}
+      {/* Tracking window */}
+      <div className="relative mt-16 ms-[6%] rotate-[-4deg] rounded-[1.75rem] border border-white bg-white/85 p-5 shadow-2xl shadow-primary/25 backdrop-blur dark:border-white/10 dark:bg-white/10 sm:p-7">
+        <div className="mb-5 flex gap-2" dir="ltr">
+          <span className="size-3 rounded-full bg-red-400" />
+          <span className="size-3 rounded-full bg-amber-400" />
+          <span className="size-3 rounded-full bg-emerald-400" />
+        </div>
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-primary/5 px-4 py-3.5">
+          <span className="flex items-center gap-3 text-lg font-bold">
+            <CheckCircle weight="fill" className={cn('size-8 transition-colors duration-500', done ? 'text-success' : 'text-muted-foreground/40')} />
+            {t('landing.tracker.done')}
+          </span>
+          <Package weight="duotone" className="size-9 text-ink/70 dark:text-white/70" />
+        </div>
+        <ol className="relative mt-7 grid grid-cols-4">
+          <span className="absolute inset-x-[12.5%] top-5 h-1 rounded-full bg-primary/15" />
+          <span
+            className="absolute start-[12.5%] top-5 h-1 rounded-full bg-primary transition-all duration-700"
+            style={{ width: `${(step / (TRACK.length - 1)) * 75}%` }}
+          />
+          {TRACK.map(({ key, icon: Icon }, i) => (
+            <li key={key} className="relative flex flex-col items-center gap-2 text-center">
+              <span
+                className={cn(
+                  'grid size-11 place-items-center rounded-full ring-4 ring-white transition-all duration-500 dark:ring-[oklch(0.25_0.05_290)]',
+                  i <= step ? 'bg-primary text-white' : 'bg-primary/10 text-primary/50',
+                  i === step && 'scale-110 shadow-lg shadow-primary/40',
+                )}
+              >
+                <Icon weight="fill" className="size-5" />
+              </span>
+              <span className={cn('text-xs font-medium sm:text-sm', i <= step ? 'text-foreground' : 'text-muted-foreground')}>{t(`landing.tracker.${key}`)}</span>
+            </li>
+          ))}
         </ol>
+        <p className="mt-6 flex items-center gap-2.5 rounded-2xl bg-primary/5 px-4 py-3 text-sm font-medium">
+          <Clock weight="duotone" className="size-6 text-primary" />
+          {t('landing.tracker.auto')}
+        </p>
       </div>
-      <figcaption className="mt-3 text-center text-xs text-muted-foreground">{t('landing.journeyCaption')}</figcaption>
-    </figure>
+
+      {/* Brand parcel */}
+      <div className="absolute -bottom-10 end-[-2%] grid size-36 rotate-[-8deg] place-items-center rounded-[2rem] bg-gradient-to-br from-fuchsia-500 via-primary to-indigo-700 shadow-2xl shadow-primary/50 sm:size-44">
+        <Lightning weight="fill" className="size-20 text-white sm:size-24" />
+        <span className="absolute -end-4 -bottom-4 grid size-14 place-items-center rounded-full bg-primary text-white ring-4 ring-white dark:ring-[oklch(0.2_0.05_290)]">
+          <CheckCircle weight="bold" className="size-8" />
+        </span>
+      </div>
+
+      {/* Stat card */}
+      <div className="absolute start-[4%] -bottom-20 flex items-center gap-4 rounded-3xl bg-white px-5 py-4 shadow-xl shadow-primary/15 dark:bg-[oklch(0.25_0.05_290)]">
+        <span className="grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <ChartBar weight="fill" className="size-7" />
+        </span>
+        <span>
+          <span className="block text-2xl font-bold" dir="ltr">
+            +90
+          </span>
+          <span className="text-sm text-muted-foreground">{t('landing.statsCarriers')}</span>
+        </span>
+        <span className="flex -space-x-2 ps-2" dir="ltr">
+          {popular.map((c) => (
+            <span key={c.id} className="grid size-9 place-items-center rounded-full bg-ink text-[0.65rem] font-bold text-white ring-2 ring-white">
+              {c.name.slice(0, 2).toUpperCase()}
+            </span>
+          ))}
+          <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary ring-2 ring-white">
+            <Plus weight="bold" className="size-4" />
+          </span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function Faq() {
+  const { t } = useTranslation();
+  const items = t('landing.faq', { returnObjects: true });
+  return (
+    <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 px-4 py-20">
+      <h2 className="text-center text-3xl font-bold">{t('landing.faqTitle')}</h2>
+      <div className="mt-10 space-y-3">
+        {items.map((f) => (
+          <details key={f.q} className="group rounded-2xl border-2 bg-background p-5 open:border-primary/40">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+              {f.q}
+              <Plus weight="bold" className="size-5 shrink-0 text-primary transition-transform group-open:rotate-45" />
+            </summary>
+            <p className="mt-3 leading-relaxed text-muted-foreground">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -238,7 +313,7 @@ function Steps() {
   const { t } = useTranslation();
   const steps = t('landing.steps', { returnObjects: true });
   return (
-    <section className="mx-auto max-w-6xl px-4 py-20">
+    <section id="how" className="scroll-mt-24 mx-auto max-w-6xl px-4 py-20">
       <h2 className="text-3xl font-bold">{t('landing.stepsTitle')}</h2>
       <ol className="mt-10 grid gap-8 md:grid-cols-4">
         {steps.map((s, i) => (

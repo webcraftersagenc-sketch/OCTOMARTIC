@@ -7,6 +7,9 @@ import './i18n';
 import '@fontsource-variable/readex-pro';
 import './index.css';
 import App from './App';
+import { initTheme } from './hooks/useTheme';
+
+initTheme();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element #root not found');
