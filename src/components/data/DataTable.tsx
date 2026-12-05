@@ -7,11 +7,13 @@ export function DataTable<Row extends { id: string }>({
   rows,
   empty,
   selectable = false,
+  onRowClick,
 }: {
   columns: readonly Column<Row>[];
   rows: readonly Row[];
   empty: ReactNode;
   selectable?: boolean;
+  onRowClick?: (row: Row) => void;
 }) {
   return (
     <div className="overflow-hidden rounded-xl border-2 border-primary/30 bg-background">
@@ -33,10 +35,10 @@ export function DataTable<Row extends { id: string }>({
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.id} className="hover:bg-muted/50">
+              <tr key={row.id} className={onRowClick ? 'cursor-pointer hover:bg-muted/50' : 'hover:bg-muted/50'} onClick={onRowClick ? () => onRowClick(row) : undefined}>
                 {selectable ? (
                   <td className="text-center">
-                    <input type="checkbox" className="size-4 accent-primary" />
+                    <input type="checkbox" className="size-4 accent-primary" onClick={(e) => e.stopPropagation()} />
                   </td>
                 ) : null}
                 {columns.map((c) => (
