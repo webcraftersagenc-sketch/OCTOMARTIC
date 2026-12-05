@@ -41,8 +41,9 @@ export const listInvitations = query({
       .withIndex('by_merchant', (q) => q.eq('merchantId', merchantId))
       .order('desc')
       .take(100);
+    // Expiry is filtered on the client (queries must not read the wall clock); acceptInvitation enforces it.
     return all
-      .filter((i) => i.status === 'pending' && i.expiresAt > Date.now())
+      .filter((i) => i.status === 'pending')
       .map((i) => ({ _id: i._id, email: i.email, role: i.role, expiresAt: i.expiresAt }));
   },
 });

@@ -52,11 +52,12 @@ export const list = query({
 });
 
 /** The confirmation queue: orders due for a call, oldest due first. */
+/** Orders due for a call. `now` comes from the client (minute-rounded) so the result stays reactive over time. */
 export const queue = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { now: v.number() },
+  handler: async (ctx, args) => {
     const { merchantId } = await requireMember(ctx);
-    const now = Date.now();
+    const now = args.now;
     const statuses = ['new', 'pending', 'no_answer', 'postponed'] as const;
     const buckets = await Promise.all(
       statuses.map((s) =>
@@ -114,7 +115,8 @@ export const get = query({
     };
     return {
       order,
-      lockedByName: order.lockedUntil && order.lockedUntil > Date.now() ? await nameOf(order.lockedBy) : null,
+      // The client compares lockedUntil with its own clock; queries must not read the wall clock.
+      lock: order.lockedBy && order.lockedUntil ? { userId: order.lockedBy, until: order.lockedUntil, name: await nameOf(order.lockedBy) } : null,
       calls: await Promise.all(calls.map(async (c) => ({ ...c, agentName: await nameOf(c.agentId) }))),
       events: await Promise.all(events.map(async (e) => ({ ...e, actorName: await nameOf(e.actorId) }))),
       shipment,

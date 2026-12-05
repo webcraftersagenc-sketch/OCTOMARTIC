@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Field, Input, Select } from '@/components/ui/input';
 import { Sheet } from '@/components/ui/sheet';
 import { useMe } from '@/hooks/useMe';
+import { useNow } from '@/hooks/useNow';
 import { errorCode } from '@/lib/errors';
 import { errorLabel, formatDateTime, formatDzd, toLocalInput, wilayaLabel } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -42,7 +43,9 @@ function PanelBody({ data }: { data: OrderDetail }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const me = useMe();
-  const { order, calls, events, shipment, customer, lockedByName } = data;
+  const { order, calls, events, shipment, customer, lock } = data;
+  const now = useNow(15_000);
+  const lockedByName = lock && lock.until > now && lock.userId !== me?.user._id ? lock.name : null;
   const claim = useMutation(api.orders.mutations.claim);
   const release = useMutation(api.orders.mutations.release);
   const closed = order.confirmationStatus === 'confirmed' || order.confirmationStatus === 'cancelled';

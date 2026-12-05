@@ -14,6 +14,7 @@ import { WilayaSelect } from '@/components/data/WilayaSelect';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useMe } from '@/hooks/useMe';
+import { useNow } from '@/hooks/useNow';
 import { errorCode } from '@/lib/errors';
 import { formatDateTime, formatDzd, wilayaLabel } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -38,7 +39,8 @@ export function OrdersPage() {
   const [error, setError] = useState<string | null>(null);
 
   const counts = useQuery(api.orders.queries.counts);
-  const queue = useQuery(api.orders.queries.queue, view === 'queue' ? {} : 'skip');
+  const now = useNow();
+  const queue = useQuery(api.orders.queries.queue, view === 'queue' ? { now } : 'skip');
   const paged = usePaginatedQuery(
     api.orders.queries.list,
     view === 'queue' ? 'skip' : { status, wilayaCode, mine: view === 'mine' || undefined, search: search.trim() || undefined },

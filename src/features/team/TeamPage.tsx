@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardBody, CardHeader } from '@/components/ui/card';
 import { Field, Input, Select } from '@/components/ui/input';
 import { useMe } from '@/hooks/useMe';
+import { useNow } from '@/hooks/useNow';
 import { useTab } from '@/hooks/useTab';
 import { errorCode } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
@@ -188,7 +189,8 @@ function InviteCard() {
 
 function PendingInvitations() {
   const { t, i18n } = useTranslation();
-  const invitations = useQuery(api.members.listInvitations);
+  const now = useNow();
+  const invitations = useQuery(api.members.listInvitations)?.filter((i) => i.expiresAt > now);
   const revoke = useMutation(api.members.revokeInvitation);
   if (!invitations || invitations.length === 0) return null;
   return (
