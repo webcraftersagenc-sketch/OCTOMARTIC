@@ -17,6 +17,8 @@ import type * as carrierImport from "../carrierImport.js";
 import type * as carrierUpload from "../carrierUpload.js";
 import type * as crons from "../crons.js";
 import type * as finance from "../finance.js";
+import type * as google from "../google.js";
+import type * as googleOAuth from "../googleOAuth.js";
 import type * as http from "../http.js";
 import type * as labels from "../labels.js";
 import type * as lib_access from "../lib/access.js";
@@ -54,6 +56,8 @@ declare const fullApi: ApiFromModules<{
   carrierUpload: typeof carrierUpload;
   crons: typeof crons;
   finance: typeof finance;
+  google: typeof google;
+  googleOAuth: typeof googleOAuth;
   http: typeof http;
   labels: typeof labels;
   "lib/access": typeof lib_access;

@@ -3,6 +3,8 @@ import { detectMapping, missingRequired, parseCsv, parseSheetUrl, rowsToDrafts, 
 import { internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { action, internalAction, internalMutation, internalQuery, mutation, query, type ActionCtx } from './_generated/server';
+import { isSpreadsheetId, tabRange, valuesToRows } from '../shared/google';
+import { accessTokenFor, GoogleError, googleGet } from './google';
 import { appError, requireMember } from './lib/access';
 import { ingestOrderDraft, orderDraftV } from './orders/ingest';
 
@@ -29,12 +31,68 @@ export const list = query({
       lastCreated: r.lastCreated ?? 0,
       lastSkipped: r.lastSkipped ?? 0,
       totalRows: r.totalRows ?? 0,
+      google: r.googleAccountId !== undefined,
+      fileName: r.fileName ?? null,
+      tabTitle: r.tabTitle ?? null,
+      storeName: r.storeName ?? null,
+      startRow: r.startRow ?? 2,
+      mergeVariant: r.mergeVariant ?? false,
     }));
   },
 });
 
+const optionsV = { storeName: v.optional(v.string()), startRow: v.optional(v.number()), mergeVariant: v.optional(v.boolean()) };
+
+function cleanOptions(o: { storeName?: string; startRow?: number; mergeVariant?: boolean }) {
+  const startRow = o.startRow === undefined ? undefined : Math.trunc(o.startRow);
+  // Row 1 at least holds the header, so data starts on row 2 or later.
+  if (startRow !== undefined && (startRow < 2 || startRow > 1000)) throw appError('INVALID_INPUT', 'sheet_start_row');
+  return { storeName: o.storeName?.trim().slice(0, 80) || undefined, startRow, mergeVariant: o.mergeVariant };
+}
+
+/** A spreadsheet picked through a connected Google account (no public sharing needed). */
+export const addFromGoogle = mutation({
+  args: { accountId: v.id('googleAccounts'), spreadsheetId: v.string(), fileName: v.string(), tabId: v.number(), tabTitle: v.string(), ...optionsV },
+  handler: async (ctx, args) => {
+    const { merchantId } = await requireMember(ctx, 'manager');
+    const account = await ctx.db.get(args.accountId);
+    if (!account || account.merchantId !== merchantId) throw appError('NOT_FOUND');
+    if (!isSpreadsheetId(args.spreadsheetId) || !args.tabTitle.trim()) throw appError('INVALID_INPUT', 'sheet_url_invalid');
+    const gid = String(Math.trunc(args.tabId));
+    const existing = await ctx.db
+      .query('sheetSources')
+      .withIndex('by_merchant', (q) => q.eq('merchantId', merchantId))
+      .take(MAX_SOURCES);
+    if (existing.some((s) => s.sheetId === args.spreadsheetId && s.gid === gid)) throw appError('CONFLICT', 'sheet_exists');
+    if (existing.length >= MAX_SOURCES) throw appError('INVALID_INPUT', 'sheet_limit');
+    const id = await ctx.db.insert('sheetSources', {
+      merchantId,
+      sheetId: args.spreadsheetId,
+      gid,
+      url: `https://docs.google.com/spreadsheets/d/${args.spreadsheetId}/edit#gid=${gid}`,
+      active: true,
+      googleAccountId: account._id,
+      fileName: args.fileName.trim().slice(0, 200),
+      tabTitle: args.tabTitle.slice(0, 100),
+      ...cleanOptions(args),
+    });
+    await ctx.scheduler.runAfter(0, internal.sheets.syncOne, { sourceId: id });
+    return id;
+  },
+});
+
+/** Store name, start row and variant option of a sheet. */
+export const updateOptions = mutation({
+  args: { sourceId: v.id('sheetSources'), ...optionsV },
+  handler: async (ctx, args) => {
+    const src = await ownedSource(ctx, args.sourceId);
+    await ctx.db.patch(src._id, cleanOptions(args));
+    return null;
+  },
+});
+
 export const add = mutation({
-  args: { url: v.string() },
+  args: { url: v.string(), ...optionsV },
   handler: async (ctx, args) => {
     const { merchantId } = await requireMember(ctx, 'manager');
     const ref = parseSheetUrl(args.url);
@@ -45,7 +103,7 @@ export const add = mutation({
       .take(MAX_SOURCES);
     if (existing.some((s) => s.sheetId === ref.id && s.gid === ref.gid)) throw appError('CONFLICT', 'sheet_exists');
     if (existing.length >= MAX_SOURCES) throw appError('INVALID_INPUT', 'sheet_limit');
-    const id = await ctx.db.insert('sheetSources', { merchantId, sheetId: ref.id, gid: ref.gid, url: args.url.trim().slice(0, 500), active: true });
+    const id = await ctx.db.insert('sheetSources', { merchantId, sheetId: ref.id, gid: ref.gid, url: args.url.trim().slice(0, 500), active: true, ...cleanOptions(args) });
     await ctx.scheduler.runAfter(0, internal.sheets.syncOne, { sourceId: id });
     return id;
   },
@@ -134,24 +192,43 @@ async function sync(ctx: ActionCtx, sourceId: Id<'sheetSources'>): Promise<SyncR
     await ctx.runMutation(internal.sheets.saveResult, { sourceId, error, headers: extra?.headers, mapping: extra?.mapping as Record<string, number> | undefined });
     return { ok: false, error, missing: extra?.missing };
   };
-  let text: string;
-  try {
-    const res = await fetch(sheetCsvUrl({ id: src.sheetId, gid: src.gid }), { redirect: 'follow' });
-    const type = res.headers.get('content-type') ?? '';
-    // A private sheet answers with Google's sign-in HTML page instead of CSV.
-    if (res.status === 401 || res.status === 403 || type.includes('text/html')) return await fail('sheet_private');
-    if (res.status === 404) return await fail('sheet_not_found');
-    if (!res.ok) return await fail('sheet_unreachable');
-    text = await res.text();
-  } catch {
-    return await fail('sheet_unreachable');
+  let all: string[][];
+  if (src.googleAccountId) {
+    if (!src.tabTitle) return await fail('sheet_not_found');
+    try {
+      const token = await accessTokenFor(ctx, src.googleAccountId);
+      const range = encodeURIComponent(tabRange(src.tabTitle));
+      const body = (await googleGet(`https://sheets.googleapis.com/v4/spreadsheets/${src.sheetId}/values/${range}?valueRenderOption=FORMATTED_VALUE`, token)) as {
+        values?: unknown;
+      };
+      all = valuesToRows(body.values);
+    } catch (e) {
+      if (e instanceof GoogleError) return await fail(e.code);
+      return await fail('sheet_unreachable');
+    }
+  } else {
+    let text: string;
+    try {
+      const res = await fetch(sheetCsvUrl({ id: src.sheetId, gid: src.gid }), { redirect: 'follow' });
+      const type = res.headers.get('content-type') ?? '';
+      // A private sheet answers with Google's sign-in HTML page instead of CSV.
+      if (res.status === 401 || res.status === 403 || type.includes('text/html')) return await fail('sheet_private');
+      if (res.status === 404) return await fail('sheet_not_found');
+      if (!res.ok) return await fail('sheet_unreachable');
+      text = await res.text();
+    } catch {
+      return await fail('sheet_unreachable');
+    }
+    all = parseCsv(text);
   }
-  const rows = parseCsv(text).slice(0, MAX_ROWS + 1);
+  // The header is the row just above the first data row.
+  const startRow = src.startRow ?? 2;
+  const rows = all.slice(startRow - 2, startRow - 2 + MAX_ROWS + 1);
   const header = rows[0] ?? [];
   const mapping = detectMapping(header);
   const missing = missingRequired(mapping);
   if (missing.length > 0) return await fail('sheet_columns_missing', { headers: header, mapping, missing });
-  const { drafts, skipped } = rowsToDrafts(rows.slice(1), mapping, `${src.sheetId}:${src.gid}`);
+  const { drafts, skipped } = rowsToDrafts(rows.slice(1), mapping, `${src.sheetId}:${src.gid}`, { firstRow: startRow, mergeVariant: src.mergeVariant });
   let created = 0;
   for (let i = 0; i < drafts.length; i += BATCH) {
     created += await ctx.runMutation(internal.sheets.ingestBatch, { merchantId: src.merchantId, drafts: drafts.slice(i, i + BATCH) });

@@ -43,3 +43,22 @@ describe('google sheets import', () => {
     expect(drafts[0]).toMatchObject({ externalId: 's:1042', externalName: '#1042' });
   });
 });
+
+describe('sheet import options', () => {
+  it('merges the variant into the product name and counts rows from the start row', () => {
+    const mapping = detectMapping(['Nom', 'Téléphone', 'Produit', 'Taille']);
+    const { drafts, skipped } = rowsToDrafts(
+      [
+        ['Ali', '0551234567', 'T-shirt', 'XL'],
+        ['', '', '', ''],
+      ],
+      mapping,
+      'k',
+      { firstRow: 5, mergeVariant: true },
+    );
+    expect(drafts[0]?.items[0]).toMatchObject({ title: 'T-shirt - XL', variant: undefined });
+    expect(skipped).toEqual([6]);
+    // The order id does not change when the option is toggled.
+    expect(rowsToDrafts([['Ali', '0551234567', 'T-shirt', 'XL']], mapping, 'k').drafts[0]?.externalId).toBe(drafts[0]?.externalId);
+  });
+});

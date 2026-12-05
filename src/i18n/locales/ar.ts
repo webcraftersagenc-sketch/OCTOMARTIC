@@ -69,6 +69,7 @@ export const ar = {
     notFound: 'الصفحة غير موجودة',
     backHome: 'العودة للرئيسية',
     save: 'حفظ',
+    cancel: "إلغاء",
     actions: 'إجراءات',
     status: 'الحالة',
     name: 'الاسم',

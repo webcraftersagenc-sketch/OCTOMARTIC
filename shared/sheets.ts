@@ -131,7 +131,13 @@ export interface SheetRowResult {
  * Turns data rows (header excluded) into order drafts. Rows without a date get a fixed
  * timestamp so re-syncing an unchanged sheet never counts as an update.
  */
-export function rowsToDrafts(rows: readonly string[][], mapping: SheetMapping, sheetKey: string): SheetRowResult {
+export function rowsToDrafts(
+  rows: readonly string[][],
+  mapping: SheetMapping,
+  sheetKey: string,
+  opts: { firstRow?: number; mergeVariant?: boolean } = {},
+): SheetRowResult {
+  const firstRow = opts.firstRow ?? 2;
   const drafts: OrderDraft[] = [];
   const skipped: number[] = [];
   rows.forEach((r, i) => {
@@ -142,7 +148,7 @@ export function rowsToDrafts(rows: readonly string[][], mapping: SheetMapping, s
     const name = get('name');
     const phone = get('phone');
     if (!name || !phone) {
-      skipped.push(i + 2);
+      skipped.push(i + firstRow);
       return;
     }
     const qty = Math.max(1, Math.min(999, Math.trunc(Number(get('quantity'))) || 1));
@@ -150,9 +156,12 @@ export function rowsToDrafts(rows: readonly string[][], mapping: SheetMapping, s
     const totalCell = money(get('total'));
     const unit = money(get('price')) || (totalCell ? Math.max(0, Math.round((totalCell - shipping) / qty)) : 0);
     const total = totalCell || unit * qty + shipping;
-    const product = get('product') || '—';
+    const variant = get('variant');
+    const baseProduct = get('product') || '—';
+    // Optionally show "T-shirt - XL" as the product name instead of a separate variant.
+    const product = opts.mergeVariant && variant ? `${baseProduct} - ${variant}` : baseProduct;
     const ownId = get('orderId');
-    const externalId = `${sheetKey}:${ownId || contentKey([name, phone, product, get('variant'), String(total), get('date')])}`;
+    const externalId = `${sheetKey}:${ownId || contentKey([name, phone, baseProduct, variant, String(total), get('date')])}`;
     const address = get('address');
     const commune = get('commune');
     const dateMs = Date.parse(get('date'));
@@ -167,7 +176,7 @@ export function rowsToDrafts(rows: readonly string[][], mapping: SheetMapping, s
       addressLine: (address || commune || get('wilaya')).slice(0, 300),
       deliveryType: detectDeliveryType(address, get('note'), get('shipping')),
       note: get('note').slice(0, 500) || undefined,
-      items: [{ externalLineId: '1', title: product.slice(0, 200), variant: get('variant') || undefined, quantity: qty, unitPrice: unit }],
+      items: [{ externalLineId: '1', title: product.slice(0, 200), variant: opts.mergeVariant ? undefined : variant || undefined, quantity: qty, unitPrice: unit }],
       shippingFee: shipping,
       total,
     });

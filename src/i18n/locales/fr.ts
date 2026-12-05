@@ -70,6 +70,7 @@ export const fr: Messages = {
     notFound: 'Page introuvable',
     backHome: "Retour à l'accueil",
     save: 'Enregistrer',
+    cancel: "Annuler",
     actions: 'Actions',
     status: 'Statut',
     name: 'Nom',

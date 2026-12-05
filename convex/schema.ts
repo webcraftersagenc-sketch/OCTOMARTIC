@@ -130,9 +130,35 @@ export default defineSchema({
     lastCreated: v.optional(v.number()),
     lastSkipped: v.optional(v.number()),
     totalRows: v.optional(v.number()),
+    // Set when the sheet is read through a connected Google account instead of a public link.
+    googleAccountId: v.optional(v.id('googleAccounts')),
+    fileName: v.optional(v.string()),
+    tabTitle: v.optional(v.string()),
+    storeName: v.optional(v.string()),
+    /** First data row (the header is the row above it). */
+    startRow: v.optional(v.number()),
+    mergeVariant: v.optional(v.boolean()),
   })
     .index('by_merchant', ['merchantId'])
-    .index('by_active', ['active']),
+    .index('by_active', ['active'])
+    .index('by_google_account', ['googleAccountId']),
+
+  googleAccounts: defineTable({
+    merchantId: v.id('merchants'),
+    email: v.string(),
+    refreshToken: encryptedV,
+    connectedBy: v.id('users'),
+    status: v.union(v.literal('active'), v.literal('revoked')),
+  })
+    .index('by_merchant', ['merchantId'])
+    .index('by_merchant_email', ['merchantId', 'email']),
+
+  googleOAuthStates: defineTable({
+    nonce: v.string(),
+    merchantId: v.id('merchants'),
+    userId: v.id('users'),
+    expiresAt: v.number(),
+  }).index('by_nonce', ['nonce']),
 
   // ---------- Reference data ----------
   wilayas: defineTable({
