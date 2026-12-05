@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, ArrowRight, EnvelopeSimple, List, Moon, Phone, Sun, UserCircle, X } from '@phosphor-icons/react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { Logo } from '@/components/shell/Logo';
 import { BRAND } from '@/config/brand';
 import { useTheme } from '@/hooks/useTheme';
 import { cn } from '@/lib/utils';
@@ -50,8 +51,7 @@ export function PublicLayout() {
       <header className="sticky top-0 z-30 bg-[#17003f] text-white">
         <div className="mx-auto flex h-[82px] w-[min(1200px,calc(100%-32px))] items-center justify-between gap-4 max-sm:h-[68px]">
           <Link to="/" aria-label={BRAND.name} className="flex items-center gap-2.5 rounded-xl focus-visible:ring-4 focus-visible:ring-[#8c35ff]/50 focus-visible:outline-none">
-            <BrandTile className="max-sm:size-10" />
-            <span className="text-xl font-bold tracking-tight max-sm:hidden">{BRAND.name}</span>
+            <Logo withName nameClassName="text-white max-sm:hidden" />
           </Link>
           <nav className="hidden items-center gap-2 lg:flex">
             {links.map((l) => (
