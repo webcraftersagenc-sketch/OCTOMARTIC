@@ -10,4 +10,6 @@ export const BRAND = {
     en: 'All your orders in one place',
   },
   supportEmail: 'support@example.com',
+  /** Merchant stores are addressed as <store>.<storeDomain>. */
+  storeDomain: 'brandname.shop',
 } as const;

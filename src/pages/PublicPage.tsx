@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Placeholder } from './Placeholder';
 
-type Page = 'home' | 'features' | 'pricing' | 'privacy' | 'signIn' | 'signUp';
+type Page = 'home' | 'features' | 'pricing' | 'privacy';
 
-/** Temporary: each page gets its real component once the screenshots arrive. */
+/** Temporary: the landing pages get their real components next. */
 export function PublicPage({ page }: { page: Page }) {
   const { t } = useTranslation();
   const titles: Record<Page, string> = {
@@ -11,8 +11,6 @@ export function PublicPage({ page }: { page: Page }) {
     features: t('nav.features'),
     pricing: t('nav.pricing'),
     privacy: t('nav.privacy'),
-    signIn: t('auth.signIn'),
-    signUp: t('auth.signUp'),
   };
   return <Placeholder title={titles[page]} />;
 }
