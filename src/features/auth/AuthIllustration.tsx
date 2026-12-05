@@ -15,8 +15,8 @@ export function AuthIllustration() {
         <div className="absolute inset-[6%] rounded-full border-2 border-primary/35 shadow-[0_0_40px_-10px_oklch(0.52_0.24_290/0.5)]" />
         {/* Hub */}
         <div className="absolute inset-0 grid place-items-center">
-          <span className="grid size-40 place-items-center rounded-[2.25rem] bg-gradient-to-br from-fuchsia-500 via-primary to-indigo-700 shadow-[0_25px_60px_-15px_oklch(0.52_0.24_290/0.7)] ring-8 ring-white/60 dark:ring-white/10">
-            <img src="/brand/mark-128.png" alt="" className="size-28 drop-shadow-xl brightness-0 invert" />
+          <span className="grid size-44 place-items-center rounded-[2.5rem] bg-white/90 shadow-[0_25px_60px_-15px_oklch(0.52_0.24_290/0.6)] ring-8 ring-primary/15 backdrop-blur dark:bg-white/95">
+            <img src="/brand/mark-256.png" alt="" width={144} height={144} className="size-36 drop-shadow-[0_10px_18px_oklch(0.52_0.24_290/0.45)]" />
           </span>
         </div>
         {ORBIT.map((Icon, i) => {
