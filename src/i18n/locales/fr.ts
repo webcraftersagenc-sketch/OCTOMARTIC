@@ -1,3 +1,4 @@
+import { frApp } from './fr.app';
 import type { Messages } from './ar';
 
 export const fr: Messages = {
@@ -245,4 +246,5 @@ export const fr: Messages = {
       report: "Rapport d'envoi",
     },
   },
+  ...frApp,
 };

@@ -1,3 +1,5 @@
+import { arApp } from './ar.app';
+
 export const ar = {
   nav: {
     home: 'الرئيسية',
@@ -243,5 +245,6 @@ export const ar = {
       report: 'تقرير الإرسال',
     },
   },
+  ...arApp,
 };
 export type Messages = typeof ar;

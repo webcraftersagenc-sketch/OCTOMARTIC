@@ -19,10 +19,11 @@ export const router = createBrowserRouter([
     ],
   },
   { path: 'login', lazy: async () => ({ Component: (await import('@/features/auth/LoginPage')).LoginPage }) },
+  { path: 'onboarding', lazy: async () => ({ Component: (await import('@/features/auth/OnboardingPage')).OnboardingPage }) },
+  { path: 'invite/:token', lazy: async () => ({ Component: (await import('@/features/auth/InvitePage')).InvitePage }) },
   { path: 'signup', lazy: async () => ({ Component: (await import('@/features/auth/SignupPage')).SignupPage }) },
   {
     path: 'app',
-    // TODO(M1): guard with auth
     lazy: async () => ({ Component: (await import('@/components/shell/AppLayout')).AppLayout }),
     children: [
       { index: true, lazy: async () => ({ Component: (await import('@/features/statistics/StatisticsPage')).StatisticsPage }) },

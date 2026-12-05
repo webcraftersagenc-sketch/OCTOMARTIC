@@ -9,7 +9,8 @@
     ],
     "module": "esnext",
     "types": [
-      "vite/client"
+      "vite/client",
+      "node"
     ],
     "skipLibCheck": true,
     "moduleResolution": "bundler",
@@ -24,6 +25,9 @@
       ],
       "@shared/*": [
         "./shared/*"
+      ],
+      "@convex/*": [
+        "./convex/*"
       ]
     },
     "strict": true,

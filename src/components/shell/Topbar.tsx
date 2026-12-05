@@ -1,5 +1,6 @@
 import { Menu, MessageCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import type { Role } from '@shared/statuses';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { NotificationsMenu } from './NotificationsMenu';
 import { UserMenu } from './UserMenu';
@@ -11,7 +12,17 @@ export interface PlanSummary {
   totalOrders: number;
 }
 
-export function Topbar({ plan, userName, onOpenMenu }: { plan: PlanSummary; userName: string; onOpenMenu: () => void }) {
+export function Topbar({
+  plan,
+  userName,
+  role,
+  onOpenMenu,
+}: {
+  plan: PlanSummary;
+  userName: string;
+  role: Role | null;
+  onOpenMenu: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/95 px-3 backdrop-blur md:px-5">
@@ -45,7 +56,7 @@ export function Topbar({ plan, userName, onOpenMenu }: { plan: PlanSummary; user
           {t('shell.whatsappSms')}
         </span>
         <LanguageSwitcher />
-        <UserMenu name={userName} />
+        <UserMenu name={userName} role={role} />
         <NotificationsMenu />
       </div>
     </header>

@@ -1,3 +1,4 @@
+import { enApp } from './en.app';
 import type { Messages } from './ar';
 
 export const en: Messages = {
@@ -245,4 +246,5 @@ export const en: Messages = {
       report: 'Shipping report',
     },
   },
+  ...enApp,
 };

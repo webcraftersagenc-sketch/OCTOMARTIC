@@ -2,38 +2,51 @@ import { useState } from 'react';
 import { Headset } from 'lucide-react';
 import { Outlet } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useMe } from '@/hooks/useMe';
+import { RequireAuth } from './RequireAuth';
 import { Sidebar } from './Sidebar';
-import { Topbar, type PlanSummary } from './Topbar';
+import { Topbar } from './Topbar';
 import { TrialBanner } from './TrialBanner';
 
-// TODO(M1): load from Convex (merchant subscription + current user).
-const DEMO_PLAN: PlanSummary = { planName: '', balance: 0, remainingOrders: 5000, totalOrders: 5000 };
-const DEMO_USER = 'Admin';
-const DEMO_TRIAL_DAYS = 10;
-
 export function AppLayout() {
+  return (
+    <RequireAuth>
+      <Shell />
+    </RequireAuth>
+  );
+}
+
+function Shell() {
   const { t } = useTranslation();
+  const me = useMe();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [now] = useState(() => Date.now());
+  const merchant = me?.merchant;
+  if (!me || !merchant) return null;
+
+  const daysLeft = Math.max(0, Math.ceil((merchant.trialEndsAt - now) / 86_400_000));
+  const userName = [me.user.firstName, me.user.lastName].filter(Boolean).join(' ') || me.user.email || '—';
+
   return (
     <div className="min-h-dvh bg-muted/40">
       <Sidebar open={menuOpen} onNavigate={() => setMenuOpen(false)} />
       {menuOpen ? (
-        <button
-          type="button"
-          aria-hidden
-          tabIndex={-1}
-          className="fixed inset-0 z-30 bg-black/40 md:hidden"
-          onClick={() => setMenuOpen(false)}
-        />
+        <button type="button" aria-hidden tabIndex={-1} className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setMenuOpen(false)} />
       ) : null}
       <div className="md:ps-16">
         <Topbar
-          plan={{ ...DEMO_PLAN, planName: t('shell.freePlan') }}
-          userName={DEMO_USER}
+          plan={{
+            planName: merchant.plan === 'trial' ? t('shell.freePlan') : merchant.name,
+            balance: 0,
+            remainingOrders: Math.max(0, merchant.orderQuota - merchant.ordersUsed),
+            totalOrders: merchant.orderQuota,
+          }}
+          userName={userName}
+          role={me.role}
           onOpenMenu={() => setMenuOpen(true)}
         />
         <main className="p-3 md:p-5">
-          <TrialBanner daysLeft={DEMO_TRIAL_DAYS} />
+          {merchant.plan === 'trial' ? <TrialBanner daysLeft={daysLeft} /> : null}
           <Outlet />
         </main>
       </div>

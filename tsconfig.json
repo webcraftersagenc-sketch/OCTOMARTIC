@@ -18,6 +18,9 @@
       ],
       "@shared/*": [
         "./shared/*"
+      ],
+      "@convex/*": [
+        "./convex/*"
       ]
     }
   }
