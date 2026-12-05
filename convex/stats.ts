@@ -15,7 +15,7 @@ function top(map: Map<string, number>, n = 5): { key: string; value: number }[] 
 export const summary = query({
   args: { from: v.number(), to: v.number() },
   handler: async (ctx, args) => {
-    const { merchantId } = await requireMember(ctx);
+    const { merchantId } = await requireMember(ctx, 'manager');
     const orders = await ctx.db
       .query('orders')
       .withIndex('by_merchant', (q) => q.eq('merchantId', merchantId).gte('_creationTime', args.from).lt('_creationTime', args.to))

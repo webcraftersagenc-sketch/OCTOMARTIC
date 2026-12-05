@@ -72,6 +72,7 @@ export const applyImport = internalMutation({
         .first();
       if (shipment) {
         if (shipment.merchantId !== args.merchantId) continue;
+        if (p.carrierFee > 0 && shipment.carrierFee !== p.carrierFee) await ctx.db.patch(shipment._id, { carrierFee: p.carrierFee });
         if (shipment.rawStatus !== p.rawStatus || shipment.status !== p.status) {
           await ctx.db.patch(shipment._id, { rawStatus: p.rawStatus, status: p.status, lastStatusChangeAt: p.updatedAt || now, lastCheckedAt: now });
           await ctx.db.patch(shipment.orderId, { shippingStatus: p.status });
@@ -110,6 +111,7 @@ export const applyImport = internalMutation({
         lastCheckedAt: now,
         nextCheckAt: interval === null ? undefined : now + interval,
         consecutiveFailures: 0,
+        carrierFee: p.carrierFee > 0 ? p.carrierFee : undefined,
       });
       await ctx.db.insert('orderEvents', {
         merchantId: args.merchantId,

@@ -1,6 +1,7 @@
 import { paginationOptsValidator } from 'convex/server';
 import { v } from 'convex/values';
 import { normalizeAlgerianPhone } from '../../shared/phone';
+import { isToConfirm, TO_CONFIRM_STATUSES } from '../../shared/statuses';
 import type { Doc } from '../_generated/dataModel';
 import { query } from '../_generated/server';
 import { getOwned, requireMember } from '../lib/access';
@@ -16,8 +17,11 @@ export const list = query({
     search: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const { merchantId, userId } = await requireMember(ctx);
+    const { merchantId, userId, role } = await requireMember(ctx);
     const { status, wilayaCode } = args;
+    // Confirmation agents only see orders that still need a call.
+    const agent = role === 'agent';
+    if (agent && status && !isToConfirm(status)) return { page: [], isDone: true, continueCursor: '' };
     const base = ctx.db.query('orders');
     let usedWilayaIndex = false;
     let q;
@@ -37,6 +41,7 @@ export const list = query({
       q = base.withIndex('by_merchant', (ix) => ix.eq('merchantId', merchantId));
     }
     let ordered = q.order('desc');
+    if (agent && !status) ordered = ordered.filter((f) => f.or(...TO_CONFIRM_STATUSES.map((st) => f.eq(f.field('confirmationStatus'), st))));
     if (wilayaCode !== undefined && !usedWilayaIndex) ordered = ordered.filter((f) => f.eq(f.field('wilayaCode'), wilayaCode));
 
     const search = args.search?.trim();

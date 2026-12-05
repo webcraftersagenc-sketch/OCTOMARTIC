@@ -50,7 +50,7 @@ async function record(
 export const list = query({
   args: {},
   handler: async (ctx) => {
-    const { merchantId } = await requireMember(ctx);
+    const { merchantId, role } = await requireMember(ctx);
     const rows = await ctx.db
       .query('products')
       .withIndex('by_merchant', (q) => q.eq('merchantId', merchantId))
@@ -62,7 +62,8 @@ export const list = query({
         name: p.name,
         sku: p.sku ?? null,
         category: p.category ?? null,
-        buyPrice: p.buyPrice,
+        // Purchase prices are for managers only.
+        buyPrice: role === 'agent' ? 0 : p.buyPrice,
         sellPrice: p.sellPrice,
         quantity: p.quantity,
         lowStockAt: p.lowStockAt,
@@ -77,7 +78,7 @@ export const list = query({
 export const history = query({
   args: { productId: v.optional(v.id('products')) },
   handler: async (ctx, args) => {
-    const { merchantId } = await requireMember(ctx);
+    const { merchantId } = await requireMember(ctx, 'manager');
     let rows: Doc<'stockMovements'>[];
     if (args.productId) {
       const product = await getOwned(ctx, merchantId, args.productId);

@@ -180,6 +180,7 @@ function InviteCard() {
                 <Copy /> {copied ? t('teamX.copied') : t('teamX.copy')}
               </Button>
             </div>
+            <p className="mt-2 text-xs text-muted-foreground">{t('teamX.linkHint')}</p>
           </div>
         ) : null}
       </CardBody>

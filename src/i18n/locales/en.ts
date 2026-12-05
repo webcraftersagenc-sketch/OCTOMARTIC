@@ -105,6 +105,8 @@ export const en: Messages = {
     week: 'Week',
     month: 'Month',
     customRange: 'Pick a date',
+    from: 'From',
+    to: 'To',
     columns: 'Columns',
     refresh: 'Refresh',
     trash: 'Trash',

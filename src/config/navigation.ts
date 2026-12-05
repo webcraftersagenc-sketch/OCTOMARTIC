@@ -35,3 +35,10 @@ export const APP_NAV: readonly NavItem[] = [
   { to: '/app/tutorials', labelKey: 'nav.tutorials', icon: CirclePlay },
   { to: '/app/ai', labelKey: 'nav.ai', icon: Sparkles },
 ];
+
+/** The only pages a confirmation agent can open; the backend enforces the same limits. */
+export const AGENT_PATHS = ['/app/orders', '/app/tutorials'] as const;
+
+export function agentCanOpen(pathname: string): boolean {
+  return AGENT_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}

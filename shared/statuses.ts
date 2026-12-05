@@ -8,6 +8,12 @@ export const CONFIRMATION_STATUSES = [
 ] as const;
 export type ConfirmationStatus = (typeof CONFIRMATION_STATUSES)[number];
 
+/** Statuses a confirmation agent works on; agents see only these orders. */
+export const TO_CONFIRM_STATUSES = ['new', 'pending', 'no_answer', 'postponed'] as const satisfies readonly ConfirmationStatus[];
+export function isToConfirm(s: ConfirmationStatus): boolean {
+  return (TO_CONFIRM_STATUSES as readonly string[]).includes(s);
+}
+
 export const SHIPPING_STATUSES = [
   'not_shipped',
   'shipped',

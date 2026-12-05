@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '@convex/_generated/api';
 import type { Doc, Id } from '@convex/_generated/dataModel';
-import type { ConfirmationStatus } from '@shared/statuses';
+import { TO_CONFIRM_STATUSES, type ConfirmationStatus } from '@shared/statuses';
 import type { Column } from '@/components/data/columns';
 import { DataTable } from '@/components/data/DataTable';
 import { ErrorText } from '@/components/data/ErrorText';
@@ -144,9 +144,11 @@ export function OrdersPage() {
               <Shuffle /> {t('ordersX.distribute')}
             </Button>
           ) : null}
-          <Link to="/app/labels" className={buttonVariants({ variant: 'outline' })}>
-            <Printer /> {t('labels.printLabels')}
-          </Link>
+          {isManager ? (
+            <Link to="/app/labels" className={buttonVariants({ variant: 'outline' })}>
+              <Printer /> {t('labels.printLabels')}
+            </Link>
+          ) : null}
           <Button onClick={() => setCreating(true)}>
             <Plus /> {t('ordersX.newOrder')}
           </Button>
@@ -156,7 +158,7 @@ export function OrdersPage() {
       {view !== 'queue' ? (
         <div className="mb-4 flex flex-wrap gap-2">
           <StatusChip active={status === undefined} onClick={() => setStatus(undefined)} label={t('ordersX.all')} />
-          {STATUS_FILTERS.map((s) => (
+          {(isManager ? STATUS_FILTERS : TO_CONFIRM_STATUSES).map((s) => (
             <StatusChip key={s} active={status === s} onClick={() => setStatus(s)} label={t(`statuses.confirmation.${s}`)} count={counts?.[s]} />
           ))}
         </div>

@@ -296,12 +296,25 @@ export default defineSchema({
     consecutiveFailures: v.number(),
     lastError: v.optional(v.string()),
     stalledAlerted: v.optional(v.boolean()),
+    // What the carrier actually charged for this parcel, when its API reports it.
+    carrierFee: v.optional(v.number()),
   })
     .index('by_order', ['orderId'])
     .index('by_carrier_tracking', ['carrier', 'trackingId'])
     .index('by_next_check', ['nextCheckAt'])
     .index('by_merchant', ['merchantId'])
     .index('by_status_change', ['status', 'lastStatusChangeAt']),
+
+  // Price list read from the carrier API, one document per merchant and carrier.
+  carrierFees: defineTable({
+    merchantId: v.id('merchants'),
+    carrier: carrierV,
+    fees: v.array(
+      v.object({ wilayaCode: v.number(), home: v.union(v.number(), v.null()), stopdesk: v.union(v.number(), v.null()), returnFee: v.union(v.number(), v.null()) }),
+    ),
+    fetchedAt: v.number(),
+    lastError: v.optional(v.string()),
+  }).index('by_merchant_carrier', ['merchantId', 'carrier']),
 
   shipmentEvents: defineTable({
     shipmentId: v.id('shipments'),

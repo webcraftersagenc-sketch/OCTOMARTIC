@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { ShieldCheck, Smartphone, Wallet } from 'lucide-react';
 import { useQuery } from 'convex/react';
 import { api } from '@convex/_generated/api';
-import { APP_NAV } from '@/config/navigation';
+import { agentCanOpen, APP_NAV } from '@/config/navigation';
+import { useMe } from '@/hooks/useMe';
 import { cn } from '@/lib/utils';
 import { Logo } from './Logo';
 
@@ -13,7 +14,9 @@ import { Logo } from './Logo';
 export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
   const { t } = useTranslation();
   const isAdmin = useQuery(api.billing.isPlatformAdmin);
-  const nav = isAdmin ? [...APP_NAV, { to: '/app/admin/payments', labelKey: 'nav.payments' as const, icon: ShieldCheck }] : APP_NAV;
+  const isAgent = useMe()?.role === 'agent';
+  const all = isAdmin ? [...APP_NAV, { to: '/app/admin/payments', labelKey: 'nav.payments' as const, icon: ShieldCheck }] : APP_NAV;
+  const nav = isAgent ? all.filter((n) => agentCanOpen(n.to)) : all;
   return (
     <aside
       className={cn(

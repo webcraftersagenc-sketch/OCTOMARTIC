@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Headset } from 'lucide-react';
-import { Outlet } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { agentCanOpen } from '@/config/navigation';
 import { useMe } from '@/hooks/useMe';
 import { RequireAuth } from './RequireAuth';
 import { Sidebar } from './Sidebar';
@@ -21,8 +22,11 @@ function Shell() {
   const me = useMe();
   const [menuOpen, setMenuOpen] = useState(false);
   const [now] = useState(() => Date.now());
+  const { pathname } = useLocation();
   const merchant = me?.merchant;
   if (!me || !merchant) return null;
+  // Confirmation agents work only on the orders page.
+  if (me.role === 'agent' && !agentCanOpen(pathname)) return <Navigate to="/app/orders" replace />;
 
   const daysLeft = Math.max(0, Math.ceil((merchant.trialEndsAt - now) / 86_400_000));
   const userName = [me.user.firstName, me.user.lastName].filter(Boolean).join(' ') || me.user.email || '—';

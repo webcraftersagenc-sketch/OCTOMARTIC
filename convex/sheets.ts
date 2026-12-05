@@ -13,7 +13,7 @@ const BATCH = 100;
 export const list = query({
   args: {},
   handler: async (ctx) => {
-    const { merchantId } = await requireMember(ctx);
+    const { merchantId } = await requireMember(ctx, 'manager');
     const rows = await ctx.db
       .query('sheetSources')
       .withIndex('by_merchant', (q) => q.eq('merchantId', merchantId))

@@ -1,7 +1,8 @@
 import { v } from 'convex/values';
 import { internalMutation, mutation, query } from './_generated/server';
 import { getAuthUserId } from '@convex-dev/auth/server';
-import { requireUser } from './lib/access';
+import { normalizeAlgerianPhone } from '../shared/phone';
+import { appError, requireUser } from './lib/access';
 import { localeV } from './validators';
 
 /** Called by Convex Auth when a new account signs up. Profile data is filled during onboarding. */
@@ -51,13 +52,17 @@ export const updateProfile = mutation({
   args: {
     firstName: v.string(),
     lastName: v.string(),
+    phone: v.optional(v.string()),
     locale: v.optional(localeV),
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
+    const phone = args.phone === undefined ? null : normalizeAlgerianPhone(args.phone);
+    if (phone && !phone.ok) throw appError('INVALID_INPUT', 'phone_invalid');
     await ctx.db.patch(user._id, {
       firstName: args.firstName.trim().slice(0, 50),
       lastName: args.lastName.trim().slice(0, 50),
+      ...(phone?.ok ? { phone: phone.e164 } : {}),
       ...(args.locale ? { locale: args.locale } : {}),
     });
     return null;

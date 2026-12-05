@@ -7,7 +7,6 @@ import { api } from '@convex/_generated/api';
 import { CARRIER_CATALOG, type CarrierInfo } from '@shared/carriers/catalog';
 import { PLATFORM_ADAPTERS } from '@shared/carriers/registry';
 import { canImport } from '@shared/carriers/importParcels';
-import { ComingSoon } from '@/components/data/ComingSoon';
 import { ErrorText } from '@/components/data/ErrorText';
 import { PageTabs } from '@/components/data/PageTabs';
 import { Button } from '@/components/ui/button';
@@ -18,6 +17,7 @@ import { useMe } from '@/hooks/useMe';
 import { useTab } from '@/hooks/useTab';
 import { errorCode } from '@/lib/errors';
 import { cn } from '@/lib/utils';
+import { AnnouncedPrices, RealPrices, WilayaCompany } from './DeliveryPrices';
 
 const TABS = ['companies', 'announcedPrices', 'wilayaCompany', 'realPrices'] as const;
 
@@ -49,7 +49,10 @@ export function DeliveryPage() {
   return (
     <>
       <PageTabs tabs={TABS.map((k) => ({ key: k, label: t(`delivery.${k}`) }))} value={tab} onChange={setTab} />
-      {tab === 'companies' ? <Companies /> : <ComingSoon />}
+      {tab === 'companies' ? <Companies /> : null}
+      {tab === 'announcedPrices' ? <AnnouncedPrices /> : null}
+      {tab === 'wilayaCompany' ? <WilayaCompany /> : null}
+      {tab === 'realPrices' ? <RealPrices /> : null}
     </>
   );
 }

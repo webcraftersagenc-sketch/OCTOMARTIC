@@ -104,6 +104,8 @@ export const ar = {
     week: 'الأسبوع',
     month: 'الشهر',
     customRange: 'اختيار التاريخ',
+    from: 'من',
+    to: 'إلى',
     columns: 'إعدادات الأعمدة',
     refresh: 'تحديث',
     trash: 'المحذوفات',

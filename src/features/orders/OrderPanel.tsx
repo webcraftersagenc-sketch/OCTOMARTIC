@@ -413,7 +413,7 @@ function ShipmentBox({ orderId, shipment }: { orderId: Id<'orders'>; shipment: O
 
 /** One-click parcel creation at the delivery company (Yalidine / EcoTrack platforms). */
 function UploadBox({ orderId, carrier }: { orderId: Id<'orders'>; carrier: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const send = useAction(api.carrierUpload.send);
   const updateSettings = useMutation(api.merchants.updateSettings);
   const me = useMe();
@@ -423,6 +423,11 @@ function UploadBox({ orderId, carrier }: { orderId: Id<'orders'>; carrier: strin
   const [origin, setOrigin] = useState<number | undefined>(me?.merchant?.settings.originWilayaCode);
   const [communes, setCommunes] = useState<string[] | null>(null);
   const [commune, setCommune] = useState('');
+  // Same subscription as the panel, so no extra request.
+  const order = useQuery(api.orders.queries.get, { orderId })?.order;
+  const fees = useQuery(api.carrierFees.list)?.find((l) => l.carrier === carrier)?.fees;
+  const fee = order?.wilayaCode ? fees?.find((f) => f.wilayaCode === order.wilayaCode) : undefined;
+  const price = fee && order ? (order.deliveryType === 'stopdesk' ? fee.stopdesk : fee.home) : null;
 
   const run = async (pickedCommune?: string) => {
     setBusy(true);
@@ -447,6 +452,12 @@ function UploadBox({ orderId, carrier }: { orderId: Id<'orders'>; carrier: strin
       <Button type="button" onClick={() => void run()} disabled={busy} className="justify-self-start">
         <Send /> {busy ? t('upload.sending') : t('upload.sendTo', { carrier: carrierName(carrier) })}
       </Button>
+      {price ? (
+        <p className="text-sm">
+          {t('prices.shownPrice', { carrier: carrierName(carrier) })}: <span className="font-semibold tabular-nums">{formatDzd(price, i18n.language)}</span>
+          {fee?.returnFee ? <span className="ms-2 text-xs text-muted-foreground">({t('prices.returnFee')}: {formatDzd(fee.returnFee, i18n.language)})</span> : null}
+        </p>
+      ) : null}
       {error === 'origin_required' ? (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span>{t('upload.origin')}</span>

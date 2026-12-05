@@ -66,7 +66,7 @@ export const addTracking = mutation({
 export const list = query({
   args: { paginationOpts: paginationOptsValidator, status: v.optional(shippingStatusV) },
   handler: async (ctx, args) => {
-    const { merchantId } = await requireMember(ctx);
+    const { merchantId } = await requireMember(ctx, 'manager');
     let q = ctx.db.query('shipments').withIndex('by_merchant', (ix) => ix.eq('merchantId', merchantId)).order('desc');
     if (args.status) {
       const status = args.status;

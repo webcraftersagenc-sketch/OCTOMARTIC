@@ -17,8 +17,7 @@ export const signInSchema = z.object({
 });
 export type SignInInput = z.infer<typeof signInSchema>;
 
-export const signUpSchema = z
-  .object({
+const signUpFields = z.object({
     firstName: z.string().trim().min(1, 'required').max(50),
     lastName: z.string().trim().min(1, 'required').max(50),
     email: z.email('email_invalid').trim().toLowerCase(),
@@ -33,6 +32,11 @@ export const signUpSchema = z
     store: storeSlugSchema,
     password: z.string().min(8, 'password_too_short').max(128),
     confirmPassword: z.string(),
-  })
-  .refine((d) => d.password === d.confirmPassword, { path: ['confirmPassword'], message: 'password_mismatch' });
+  });
+const passwordsMatch = (d: { password: string; confirmPassword: string }) => d.password === d.confirmPassword;
+export const signUpSchema = signUpFields.refine(passwordsMatch, { path: ['confirmPassword'], message: 'password_mismatch' });
+/** Joining a team from an invite link: no store of their own. */
+export const inviteSignUpSchema = signUpFields
+  .extend({ store: storeSlugSchema.optional() })
+  .refine(passwordsMatch, { path: ['confirmPassword'], message: 'password_mismatch' });
 export type SignUpInput = z.infer<typeof signUpSchema>;

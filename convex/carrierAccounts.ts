@@ -36,6 +36,7 @@ export const save = action({
     const merchantId = await ctx.runMutation(internal.carrierAccounts.store, { carrier: args.carrier, credentials });
     // Bring in the parcels the merchant already has at this company.
     await ctx.scheduler.runAfter(0, internal.carrierImport.importForMerchant, { merchantId, carrier: args.carrier });
+    await ctx.scheduler.runAfter(0, internal.carrierFees.refreshForMerchant, { merchantId, carrier: args.carrier });
     return null;
   },
 });
@@ -60,6 +61,12 @@ export const remove = mutation({
     const { merchantId } = await requireMember(ctx, 'manager');
     const account = await getOwned(ctx, merchantId, args.accountId);
     await ctx.db.delete(account._id);
+    // Its price list goes with it.
+    const fees = await ctx.db
+      .query('carrierFees')
+      .withIndex('by_merchant_carrier', (q) => q.eq('merchantId', merchantId).eq('carrier', account.carrier))
+      .unique();
+    if (fees) await ctx.db.delete(fees._id);
     return null;
   },
 });

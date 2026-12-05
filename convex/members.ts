@@ -85,7 +85,13 @@ export const acceptInvitation = mutation({
       .query('memberships')
       .withIndex('by_merchant_user', (q) => q.eq('merchantId', inv.merchantId).eq('userId', user._id))
       .unique();
-    if (!existing) await ctx.db.insert('memberships', { merchantId: inv.merchantId, userId: user._id, role: inv.role });
+    // Opening the link while signed in as someone already in the store (often the owner testing it)
+    // must not use up the invitation.
+    if (existing) throw appError('CONFLICT', 'invitation_already_member');
+    // The link only works for the invited address, so a forwarded link cannot be used by someone else.
+    const email = user.email?.trim().toLowerCase();
+    if (email && email !== inv.email) throw appError('FORBIDDEN', 'invitation_wrong_email');
+    await ctx.db.insert('memberships', { merchantId: inv.merchantId, userId: user._id, role: inv.role });
     await ctx.db.patch(inv._id, { status: 'accepted' });
     await ctx.db.patch(user._id, { activeMerchantId: inv.merchantId, email: user.email ?? inv.email });
     return null;

@@ -12,7 +12,7 @@ const STATE_TTL_MS = 10 * 60_000;
 export const list = query({
   args: {},
   handler: async (ctx) => {
-    const { merchantId } = await requireMember(ctx);
+    const { merchantId } = await requireMember(ctx, 'manager');
     const stores = await ctx.db.query('shopifyStores').withIndex('by_merchant', (q) => q.eq('merchantId', merchantId)).take(50);
     // Never return the encrypted token to the client.
     return stores.map((s) => ({ _id: s._id, shopDomain: s.shopDomain, status: s.status, connectedAt: s._creationTime }));

@@ -3,8 +3,8 @@ import { CircleCheck, CircleX, DollarSign, Package, PhoneOff, Percent, TrendingU
 import { useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@convex/_generated/api';
-import { DateRangeChips, type DateRange } from '@/components/data/DateRangeChips';
-import { rangeBounds } from '@/components/data/dateRanges';
+import { DateRangeChips, type CustomRange, type DateRange } from '@/components/data/DateRangeChips';
+import { rangeBounds, toIsoDay } from '@/components/data/dateRanges';
 import { PageTabs } from '@/components/data/PageTabs';
 import { Button } from '@/components/ui/button';
 import { useTab } from '@/hooks/useTab';
@@ -19,7 +19,8 @@ export function StatisticsPage() {
   const [tab, setTab] = useTab(TABS);
   const [range, setRange] = useState<DateRange>('month');
   const [now] = useState(() => Date.now());
-  const bounds = useMemo(() => rangeBounds(range, now), [range, now]);
+  const [custom, setCustom] = useState<CustomRange>(() => ({ from: toIsoDay(now - 29 * 86_400_000), to: toIsoDay(now) }));
+  const bounds = useMemo(() => rangeBounds(range, now, custom), [range, now, custom]);
   const s = useQuery(api.stats.summary, bounds);
   const dzd = (n: number) => formatDzd(n, lang);
   const pct = (r: number | null | undefined) => (r === null || r === undefined ? '—' : `${Math.round(r * 100)}%`);
@@ -40,7 +41,7 @@ export function StatisticsPage() {
       <PageTabs tabs={TABS.map((k) => ({ key: k, label: t(`stats.${k}`) }))} value={tab} onChange={setTab} />
 
       <div className="mb-5 flex flex-wrap items-end gap-3">
-        <DateRangeChips value={range} onChange={setRange} includeAllTime />
+        <DateRangeChips value={range} onChange={setRange} includeAllTime custom={custom} onCustomChange={setCustom} />
         <Button variant="outline" size="sm" onClick={() => setRange('month')}>
           {t('toolbar.reset')}
         </Button>
