@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Plus, Shuffle } from 'lucide-react';
+import { Plus, Printer, Shuffle } from 'lucide-react';
 import { useMutation, usePaginatedQuery, useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { api } from '@convex/_generated/api';
 import type { Doc, Id } from '@convex/_generated/dataModel';
 import type { ConfirmationStatus } from '@shared/statuses';
@@ -12,6 +12,7 @@ import { ErrorText } from '@/components/data/ErrorText';
 import { ConfirmationBadge, ShippingBadge } from '@/components/data/StatusBadge';
 import { WilayaSelect } from '@/components/data/WilayaSelect';
 import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { Input } from '@/components/ui/input';
 import { useMe } from '@/hooks/useMe';
 import { useNow } from '@/hooks/useNow';
@@ -143,6 +144,9 @@ export function OrdersPage() {
               <Shuffle /> {t('ordersX.distribute')}
             </Button>
           ) : null}
+          <Link to="/app/labels" className={buttonVariants({ variant: 'outline' })}>
+            <Printer /> {t('labels.printLabels')}
+          </Link>
           <Button onClick={() => setCreating(true)}>
             <Plus /> {t('ordersX.newOrder')}
           </Button>

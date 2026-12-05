@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { MessageCircle, Phone, RefreshCw } from 'lucide-react';
+import { MessageCircle, Phone, Printer, RefreshCw } from 'lucide-react';
 import { useMutation, useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { api } from '@convex/_generated/api';
 import type { Id } from '@convex/_generated/dataModel';
 import { CALL_OUTCOMES, type CallOutcome, type DeliveryType } from '@shared/statuses';
@@ -11,6 +11,7 @@ import { PageLoader } from '@/components/data/PageLoader';
 import { ConfirmationBadge, ShippingBadge } from '@/components/data/StatusBadge';
 import { WilayaSelect } from '@/components/data/WilayaSelect';
 import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { Field, Input, Select } from '@/components/ui/input';
 import { Sheet } from '@/components/ui/sheet';
 import { useMe } from '@/hooks/useMe';
@@ -345,7 +346,12 @@ function ShipmentBox({ orderId, shipment }: { orderId: Id<'orders'>; shipment: O
 
   return (
     <section className="rounded-xl border p-4">
-      <h3 className="mb-3 font-semibold">{t('call.shipment')}</h3>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h3 className="font-semibold">{t('call.shipment')}</h3>
+        <Link to={`/app/labels?ids=${orderId}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+          <Printer /> {t('labels.printLabel')}
+        </Link>
+      </div>
       {shipment ? (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <span className="text-muted-foreground" dir="ltr">{carrierName(shipment.carrier)}</span>

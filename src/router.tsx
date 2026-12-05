@@ -39,6 +39,7 @@ export const router = createBrowserRouter([
       { path: 'team', lazy: async () => ({ Component: (await import('@/features/team/TeamPage')).TeamPage }) },
       { path: 'settings', lazy: async () => ({ Component: (await import('@/features/settings/SettingsPage')).SettingsPage }) },
       { path: 'tutorials', lazy: async () => ({ Component: (await import('@/features/tutorials/TutorialsPage')).TutorialsPage }) },
+      { path: 'labels', lazy: async () => ({ Component: (await import('@/features/labels/LabelsPage')).LabelsPage }) },
       { path: 'admin/payments', lazy: async () => ({ Component: (await import('@/features/admin/PaymentsAdminPage')).PaymentsAdminPage }) },
       { path: 'ai', lazy: async () => ({ Component: (await import('@/features/ai/AiPage')).AiPage }) },
     ],

@@ -14,6 +14,7 @@ import type * as billing from "../billing.js";
 import type * as carrierAccounts from "../carrierAccounts.js";
 import type * as crons from "../crons.js";
 import type * as http from "../http.js";
+import type * as labels from "../labels.js";
 import type * as lib_access from "../lib/access.js";
 import type * as lib_env from "../lib/env.js";
 import type * as members from "../members.js";
@@ -45,6 +46,7 @@ declare const fullApi: ApiFromModules<{
   carrierAccounts: typeof carrierAccounts;
   crons: typeof crons;
   http: typeof http;
+  labels: typeof labels;
   "lib/access": typeof lib_access;
   "lib/env": typeof lib_env;
   members: typeof members;

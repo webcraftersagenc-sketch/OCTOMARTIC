@@ -104,3 +104,30 @@
     transform: translateX(-50%);
   }
 }
+
+/* Shipping labels: rendered into .print-root (a body-level portal) and only that is printed. */
+.print-root {
+  display: none;
+}
+@media print {
+  body > *:not(.print-root) {
+    display: none !important;
+  }
+  .print-root {
+    display: block;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-a6 .print-page {
+    break-after: page;
+  }
+  .print-a6 .label {
+    border: 0;
+  }
+  .print-a4 .print-page {
+    break-inside: avoid;
+  }
+  .print-a4 .label {
+    zoom: 0.94;
+  }
+}

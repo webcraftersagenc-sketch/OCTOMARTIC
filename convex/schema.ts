@@ -185,6 +185,8 @@ export default defineSchema({
     /** Risk flags set at ingestion: same phone has another open order, or the number is blocked. */
     flags: v.optional(v.array(v.union(v.literal('duplicate'), v.literal('blocked')))),
     duplicateOf: v.optional(v.id('orders')),
+    /** Last time a shipping label was printed for this order. */
+    labelPrintedAt: v.optional(v.number()),
   })
     .index('by_merchant', ['merchantId'])
     .index('by_merchant_external', ['merchantId', 'source', 'externalId'])
