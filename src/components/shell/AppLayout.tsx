@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { agentCanOpen } from '@/config/navigation';
 import { useMe } from '@/hooks/useMe';
 import { AccountPending } from './AccountPending';
+import { VerifyEmail } from './VerifyEmail';
 import { RequireAuth } from './RequireAuth';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
@@ -26,6 +27,7 @@ function Shell() {
   const { pathname } = useLocation();
   const merchant = me?.merchant;
   if (!me || !merchant) return null;
+  if (me.user.needsEmailVerification) return <VerifyEmail email={me.user.email ?? ''} />;
   if (merchant.status !== 'active') return <AccountPending status={merchant.status} email={me.user.email ?? ''} store={merchant.slug} />;
   // Confirmation agents work only on the orders page.
   if (me.role === 'agent' && !agentCanOpen(pathname)) return <Navigate to="/app/orders" replace />;

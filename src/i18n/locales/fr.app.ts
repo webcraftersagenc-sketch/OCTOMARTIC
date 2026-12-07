@@ -2,6 +2,9 @@ import type { arApp } from './ar.app';
 
 export const frApp: typeof arApp = {
   errors: {
+    code_wrong: 'Code incorrect. Réessayez.',
+    code_expired: 'Ce code a expiré ou a été trop essayé. Demandez-en un nouveau.',
+    email_unverified: "Confirmez d'abord votre e-mail.",
     reset_link_invalid: 'Ce lien est invalide ou a expiré. Demandez-en un nouveau.',
     password_too_short: 'Mot de passe trop court (8 caractères minimum).',
     confirm_mismatch: 'Le nom saisi ne correspond pas à la boutique. Rien n’a été supprimé.',
@@ -565,6 +568,18 @@ export const frApp: typeof arApp = {
       body: 'Cette boutique a été suspendue. Contactez le support pour la réactiver.',
     },
     signOut: 'Se déconnecter',
+  },
+  verifyEmail: {
+    title: 'Confirmez votre e-mail',
+    body: 'Nous avons envoyé un code à 6 chiffres à votre e-mail. Saisissez-le ici pour activer votre compte.',
+    codeLabel: 'Code de vérification',
+    confirm: 'Confirmer',
+    resend: 'Renvoyer le code',
+    resendIn: 'Renvoyer dans {{seconds}} s',
+    sent: 'Code envoyé. Vérifiez aussi vos courriers indésirables.',
+    wait: 'Un code vient d’être envoyé. Attendez une minute avant d’en demander un autre.',
+    sendFailed: "Impossible d'envoyer l'e-mail pour le moment. Réessayez bientôt.",
+    wrongEmail: 'Autre e-mail ? Se déconnecter',
   },
   billing: {
     currentPlan: 'Votre formule',

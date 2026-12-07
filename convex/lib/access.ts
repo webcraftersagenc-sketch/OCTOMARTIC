@@ -3,6 +3,7 @@ import { ConvexError } from 'convex/values';
 import type { Role } from '../../shared/statuses';
 import type { Doc, Id } from '../_generated/dataModel';
 import type { MutationCtx, QueryCtx } from '../_generated/server';
+import { needsEmailVerification } from './verification';
 
 const RANK: Record<Role, number> = { agent: 1, manager: 2, owner: 3 };
 
@@ -51,6 +52,8 @@ export async function requireMember(ctx: QueryCtx | MutationCtx, minRole: Role =
   if (RANK[membership.role] < RANK[minRole]) throw appError('FORBIDDEN', `Requires ${minRole}`);
   const merchant = await ctx.db.get(merchantId);
   if (!merchant) throw appError('NO_MERCHANT');
+  // The user must have confirmed their email with the emailed code.
+  if (await needsEmailVerification(ctx, user)) throw appError('FORBIDDEN', 'email_unverified');
   // New stores wait for a platform admin to approve them; suspended stores are locked out.
   if (merchant.status === 'pending') throw appError('FORBIDDEN', 'account_pending');
   if (merchant.status === 'suspended') throw appError('FORBIDDEN', 'account_suspended');

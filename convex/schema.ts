@@ -21,7 +21,17 @@ export default defineSchema({
     phone: v.optional(v.string()),
     locale: v.optional(localeV),
     activeMerchantId: v.optional(v.id('merchants')),
+    /** When the user proved they own their sign-in email (6-digit code). */
+    emailVerifiedAt: v.optional(v.number()),
   }).index('by_email', ['email']),
+
+  // Sign-up email verification codes. Only the code's hash is stored.
+  emailCodes: defineTable({
+    userId: v.id('users'),
+    codeHash: v.string(),
+    expiresAt: v.number(),
+    attempts: v.number(),
+  }).index('by_user', ['userId']),
 
   // ---------- Tenancy ----------
   merchants: defineTable({

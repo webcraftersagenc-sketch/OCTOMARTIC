@@ -100,6 +100,7 @@ export async function deleteStoreBatch(ctx: MutationCtx, merchantId: Id<'merchan
 export async function deleteUser(ctx: MutationCtx, userId: Id<'users'>): Promise<void> {
   await ctx.runMutation(components.authUsername.public.deleteUsername, { userId });
   for (const r of await ctx.db.query('passwordResets').withIndex('by_user', (q) => q.eq('userId', userId)).take(50)) await ctx.db.delete(r._id);
+  for (const c of await ctx.db.query('emailCodes').withIndex('by_user', (q) => q.eq('userId', userId)).take(50)) await ctx.db.delete(c._id);
   const user = await ctx.db.get(userId);
   if (user) await ctx.db.delete(userId);
 }

@@ -4,6 +4,7 @@ import { getAuthUserId } from '@convex-dev/auth/server';
 import { normalizeAlgerianPhone } from '../shared/phone';
 import { appError, requireUser } from './lib/access';
 import { localeV } from './validators';
+import { needsEmailVerification } from './lib/verification';
 
 /** Called by Convex Auth when a new account signs up. Profile data is filled during onboarding. */
 export const createUserPassword = internalMutation({
@@ -29,7 +30,15 @@ export const me = query({
           .unique()
       : null;
     return {
-      user: { _id: user._id, email: user.email, firstName: user.firstName, lastName: user.lastName, phone: user.phone, locale: user.locale },
+      user: {
+        _id: user._id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        phone: user.phone,
+        locale: user.locale,
+        needsEmailVerification: await needsEmailVerification(ctx, user),
+      },
       merchant:
         merchant && membership
           ? {

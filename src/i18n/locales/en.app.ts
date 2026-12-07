@@ -2,6 +2,9 @@ import type { arApp } from './ar.app';
 
 export const enApp: typeof arApp = {
   errors: {
+    code_wrong: 'Wrong code. Try again.',
+    code_expired: 'This code expired or was tried too many times. Ask for a new one.',
+    email_unverified: 'Confirm your email first.',
     reset_link_invalid: 'This reset link is invalid or has expired. Ask for a new one.',
     password_too_short: 'Password is too short (min 8 characters).',
     confirm_mismatch: "The name you typed doesn't match the store. Nothing was deleted.",
@@ -565,6 +568,18 @@ export const enApp: typeof arApp = {
       body: 'This store has been suspended. Contact support to reactivate it.',
     },
     signOut: 'Sign out',
+  },
+  verifyEmail: {
+    title: 'Confirm your email',
+    body: 'We sent a 6-digit code to your email. Enter it here to activate your account.',
+    codeLabel: 'Verification code',
+    confirm: 'Confirm',
+    resend: 'Send the code again',
+    resendIn: 'Send again in {{seconds}}s',
+    sent: 'Code sent. Check your spam folder too.',
+    wait: 'A code was just sent. Wait a minute before asking for a new one.',
+    sendFailed: "We couldn't send the email right now. Try again shortly.",
+    wrongEmail: 'Wrong email? Sign out',
   },
   billing: {
     currentPlan: 'Your plan',

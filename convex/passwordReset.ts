@@ -3,6 +3,7 @@ import { randomToken, sha256Hex } from '../shared/crypto';
 import { components, internal } from './_generated/api';
 import { action, internalMutation, mutation } from './_generated/server';
 import { appError } from './lib/access';
+import { emailLayout, sendEmail } from './lib/email';
 import { localeV } from './validators';
 
 const TTL_MS = 60 * 60 * 1000;
@@ -33,26 +34,17 @@ export const requestPasswordReset = action({
     const created: boolean = await ctx.runMutation(internal.passwordReset.storeToken, { email, tokenHash: await sha256Hex(token) });
     if (!created) return null;
 
-    const apiKey = process.env.RESEND_API_KEY;
-    const from = process.env.EMAIL_FROM;
     const site = process.env.SITE_URL;
-    if (!apiKey || !from || !site) {
-      console.error('Password reset email not sent: set RESEND_API_KEY, EMAIL_FROM and SITE_URL on this deployment.');
+    if (!site) {
+      console.error('Password reset email not sent: set SITE_URL on this deployment.');
       return null;
     }
     const lang = args.locale ?? 'ar';
     const link = `${site.replace(/\/$/, '')}/reset-password?token=${encodeURIComponent(token)}`;
-    const dir = lang === 'ar' ? 'rtl' : 'ltr';
-    const html = `<div dir="${dir}" style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#180b3d">
-<h2 style="color:#5a0be4">${SUBJECT[lang]}</h2><p style="line-height:1.6">${BODY[lang]}</p>
+    const body = `<p style="line-height:1.6">${BODY[lang]}</p>
 <p style="text-align:center;margin:28px 0"><a href="${link}" style="background:#6500ed;color:#fff;padding:12px 28px;border-radius:999px;text-decoration:none;font-weight:bold">${BUTTON[lang]}</a></p>
-<p style="font-size:12px;color:#777;word-break:break-all" dir="ltr">${link}</p></div>`;
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to: [email], subject: SUBJECT[lang], html }),
-    });
-    if (!res.ok) console.error(`Password reset email failed: ${res.status} ${await res.text()}`);
+<p style="font-size:12px;color:#777;word-break:break-all" dir="ltr">${link}</p>`;
+    await sendEmail(email, SUBJECT[lang], emailLayout(lang, SUBJECT[lang], body));
     return null;
   },
 });
