@@ -10,7 +10,7 @@ import { PageLoader } from '@/components/data/PageLoader';
 import { useMe } from '@/hooks/useMe';
 import { errorCode } from '@/lib/errors';
 import { AuthLayout } from './AuthLayout';
-import { StoreField, SubmitButton } from './fields';
+import { SubmitButton } from './fields';
 import { NameFields, PhoneField } from './SignupPage';
 import { useZodForm } from './useZodForm';
 
@@ -18,7 +18,6 @@ const onboardingSchema = z.object({
   firstName: signUpSchema.shape.firstName,
   lastName: signUpSchema.shape.lastName,
   phone: signUpSchema.shape.phone,
-  store: signUpSchema.shape.store,
 });
 
 /** For signed-in users without a store (e.g. store creation failed after sign-up). */
@@ -51,7 +50,6 @@ export function OnboardingPage() {
       <form noValidate onSubmit={onSubmit} className="grid gap-4">
         <NameFields errors={errors} />
         <PhoneField error={errors.phone} />
-        <StoreField error={errors.store} />
         <ErrorText code={serverError} />
         <SubmitButton>{t('onboarding.submit')}</SubmitButton>
       </form>

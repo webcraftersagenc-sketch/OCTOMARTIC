@@ -28,14 +28,12 @@ const signUpFields = z.object({
       }
       return r.e164;
     }),
-    store: storeSlugSchema,
     password: z.string().min(8, 'password_too_short').max(128),
     confirmPassword: z.string(),
   });
 const passwordsMatch = (d: { password: string; confirmPassword: string }) => d.password === d.confirmPassword;
 export const signUpSchema = signUpFields.refine(passwordsMatch, { path: ['confirmPassword'], message: 'password_mismatch' });
-/** Joining a team from an invite link: no store of their own. */
+/** Joining a team from an invite link: same fields (no store is created). */
 export const inviteSignUpSchema = signUpFields
-  .extend({ store: storeSlugSchema.optional() })
   .refine(passwordsMatch, { path: ['confirmPassword'], message: 'password_mismatch' });
 export type SignUpInput = z.infer<typeof signUpSchema>;

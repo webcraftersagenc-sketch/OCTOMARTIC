@@ -9,7 +9,7 @@ import { ErrorText } from '@/components/data/ErrorText';
 import { EnvelopeSimple, Lock, LockKey, Phone, User } from '@phosphor-icons/react';
 import { errorCode } from '@/lib/errors';
 import { AuthLayout } from './AuthLayout';
-import { IconField, StoreField, SubmitButton } from './fields';
+import { IconField, SubmitButton } from './fields';
 import { useZodForm } from './useZodForm';
 
 export function SignupPage() {
@@ -38,7 +38,7 @@ export function SignupPage() {
       return;
     }
     try {
-      await createMerchant({ store: data.store ?? '', email: data.email, firstName: data.firstName, lastName: data.lastName, phone: data.phone });
+      await createMerchant({ email: data.email, firstName: data.firstName, lastName: data.lastName, phone: data.phone });
       void navigate('/app', { replace: true });
     } catch (e) {
       // Account exists now; let them finish on the onboarding page.
@@ -53,7 +53,6 @@ export function SignupPage() {
         <NameFields errors={errors} />
         <IconField name="email" type="email" icon={EnvelopeSimple} label={t('auth.email')} autoComplete="email" error={errors.email} />
         <PhoneField error={errors.phone} />
-        {invited ? null : <StoreField error={errors.store} />}
         <div className="grid gap-4 sm:grid-cols-2">
           <IconField name="password" type="password" icon={Lock} label={t('auth.password')} autoComplete="new-password" error={errors.password} />
           <IconField name="confirmPassword" type="password" icon={LockKey} label={t('auth.confirmPassword')} autoComplete="new-password" error={errors.confirmPassword} />
