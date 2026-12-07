@@ -109,3 +109,25 @@ export const updateSettings = mutation({
     return null;
   },
 });
+
+/** After sign-in: make sure the user lands in one of their stores (the last used one if still valid). */
+export const ensureActiveStore = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const user = await requireUser(ctx);
+    const active = user.activeMerchantId;
+    if (active) {
+      const current = await ctx.db
+        .query('memberships')
+        .withIndex('by_merchant_user', (q) => q.eq('merchantId', active).eq('userId', user._id))
+        .unique();
+      if (current) return null;
+    }
+    const first = await ctx.db
+      .query('memberships')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .first();
+    await ctx.db.patch(user._id, { activeMerchantId: first?.merchantId });
+    return null;
+  },
+});

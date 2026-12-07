@@ -21,6 +21,8 @@ export const router = createBrowserRouter([
   { path: 'onboarding', lazy: async () => ({ Component: (await import('@/features/auth/OnboardingPage')).OnboardingPage }) },
   { path: 'invite/:token', lazy: async () => ({ Component: (await import('@/features/auth/InvitePage')).InvitePage }) },
   { path: 'signup', lazy: async () => ({ Component: (await import('@/features/auth/SignupPage')).SignupPage }) },
+  { path: 'forgot-password', lazy: async () => ({ Component: (await import('@/features/auth/ForgotPasswordPage')).ForgotPasswordPage }) },
+  { path: 'reset-password', lazy: async () => ({ Component: (await import('@/features/auth/ResetPasswordPage')).ResetPasswordPage }) },
   {
     path: 'app',
     lazy: async () => ({ Component: (await import('@/components/shell/AppLayout')).AppLayout }),

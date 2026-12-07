@@ -2,9 +2,15 @@ import type { arApp } from './ar.app';
 
 export const frApp: typeof arApp = {
   errors: {
-    account_pending: "Votre compte est en attente de validation.",
-    account_suspended: "Ce compte est suspendu. Contactez le support.",
-    days_invalid: "Le nombre de jours doit être entre 1 et 365.",
+    reset_link_invalid: 'Ce lien est invalide ou a expiré. Demandez-en un nouveau.',
+    password_too_short: 'Mot de passe trop court (8 caractères minimum).',
+    confirm_mismatch: 'Le nom saisi ne correspond pas à la boutique. Rien n’a été supprimé.',
+    cannot_delete_own_store: 'Vous ne pouvez pas supprimer la boutique que vous utilisez.',
+    cannot_delete_self: 'Vous ne pouvez pas supprimer votre propre compte.',
+    account_has_store: 'Ce compte appartient à une boutique. Supprimez plutôt la boutique.',
+    account_pending: 'Votre compte est en attente de validation.',
+    account_suspended: 'Ce compte est suspendu. Contactez le support.',
+    days_invalid: 'Le nombre de jours doit être entre 1 et 365.',
     orders_invalid: "Entrez un nombre entier différent de 0 (jusqu'à un million).",
     sheet_url_invalid: 'Collez le lien Google Sheets complet (docs.google.com/spreadsheets/...).',
     sheet_exists: 'Cette feuille est déjà ajoutée.',
@@ -496,63 +502,69 @@ export const frApp: typeof arApp = {
     noTracking: 'Pas encore de n° de suivi',
   },
   admin: {
-    "title": "Panneau d'administration",
-    "tabs": {
-      "stores": "Comptes",
-      "payments": "Paiements"
+    title: "Panneau d'administration",
+    tabs: {
+      stores: 'Comptes',
+      payments: 'Paiements',
     },
-    "stats": {
-      "pendingStores": "Comptes à valider",
-      "pendingPayments": "Paiements à vérifier",
-      "stores": "Toutes les boutiques",
-      "paidStores": "Abonnements payants"
+    stats: {
+      pendingStores: 'Comptes à valider',
+      pendingPayments: 'Paiements à vérifier',
+      stores: 'Toutes les boutiques',
+      paidStores: 'Abonnements payants',
     },
-    "filters": {
-      "pending": "En attente",
-      "active": "Actifs",
-      "suspended": "Suspendus",
-      "all": "Tous"
+    filters: {
+      pending: 'En attente',
+      active: 'Actifs',
+      suspended: 'Suspendus',
+      all: 'Tous',
+      noStore: 'Sans boutique',
     },
-    "status": {
-      "pending": "En attente",
-      "active": "Actif",
-      "suspended": "Suspendu"
+    status: {
+      pending: 'En attente',
+      active: 'Actif',
+      suspended: 'Suspendu',
     },
-    "search": "Rechercher par boutique, e-mail, nom ou téléphone",
-    "noStores": "Aucun compte dans cette liste.",
-    "joined": "Inscrit le {{date}}",
-    "plan": "Offre",
-    "orders": "Commandes utilisées",
-    "paidUntil": "Offre {{plan}} jusqu’au {{date}}",
-    "trialUntil": "Essai gratuit jusqu’au {{date}}",
-    "approve": "Valider le compte",
-    "reject": "Refuser",
-    "suspend": "Suspendre",
-    "reactivate": "Réactiver",
-    "activatePlan": "Activer une offre",
-    "extendTrial": "Prolonger l'essai",
-    "adjustQuota": "Ajuster les commandes",
-    "cancelPlan": "Annuler l'offre",
-    "monthsLabel": "Mois",
-    "daysLabel": "Jours en plus",
-    "ordersLabel": "Commandes (+ ajouter / − retirer)",
-    "activate": "Activer",
-    "save": "Enregistrer",
-    "activateHint": "La période commence à la fin de l'offre en cours et les commandes de l'offre sont ajoutées pour chaque mois. Le compte est aussi validé.",
-    "quotaHint": "Un nombre négatif retire des commandes ; le solde ne descend jamais sous ce qui est déjà utilisé.",
-    "confirmSuspend": "Suspendre la boutique {{store}} ? Son équipe n'aura plus accès.",
-    "confirmCancelPlan": "Annuler l'offre de {{store}} maintenant ?"
+    search: 'Rechercher par boutique, e-mail, nom ou téléphone',
+    noStores: 'Aucun compte dans cette liste.',
+    joined: 'Inscrit le {{date}}',
+    plan: 'Offre',
+    orders: 'Commandes utilisées',
+    paidUntil: 'Offre {{plan}} jusqu’au {{date}}',
+    trialUntil: 'Essai gratuit jusqu’au {{date}}',
+    approve: 'Valider le compte',
+    reject: 'Refuser',
+    suspend: 'Suspendre',
+    reactivate: 'Réactiver',
+    activatePlan: 'Activer une offre',
+    extendTrial: "Prolonger l'essai",
+    adjustQuota: 'Ajuster les commandes',
+    cancelPlan: "Annuler l'offre",
+    monthsLabel: 'Mois',
+    daysLabel: 'Jours en plus',
+    ordersLabel: 'Commandes (+ ajouter / − retirer)',
+    activate: 'Activer',
+    save: 'Enregistrer',
+    activateHint: "La période commence à la fin de l'offre en cours et les commandes de l'offre sont ajoutées pour chaque mois. Le compte est aussi validé.",
+    quotaHint: 'Un nombre négatif retire des commandes ; le solde ne descend jamais sous ce qui est déjà utilisé.',
+    confirmSuspend: "Suspendre la boutique {{store}} ? Son équipe n'aura plus accès.",
+    confirmCancelPlan: "Annuler l'offre de {{store}} maintenant ?",
+    noStoreHint: "Personnes inscrites qui n'ont pas encore créé de boutique : elles ne peuvent pas utiliser le tableau de bord.",
+    deleteAccount: 'Supprimer le compte',
+    confirmDeleteAccount: 'Supprimer définitivement {{email}} ? La personne pourra se réinscrire plus tard.',
+    deleteStore: 'Supprimer la boutique',
+    confirmDeleteStore: 'Suppression définitive : commandes, produits et équipe. Pour confirmer, tapez le nom de la boutique : {{store}}',
   },
   accountGate: {
-    "pending": {
-      "title": "Votre compte est en cours de vérification",
-      "body": "Merci pour votre inscription ! Nous allons vérifier et activer votre compte rapidement. Le tableau de bord s'ouvrira automatiquement après validation."
+    pending: {
+      title: 'Votre compte est en cours de vérification',
+      body: "Merci pour votre inscription ! Nous allons vérifier et activer votre compte rapidement. Le tableau de bord s'ouvrira automatiquement après validation.",
     },
-    "suspended": {
-      "title": "Compte suspendu",
-      "body": "Cette boutique a été suspendue. Contactez le support pour la réactiver."
+    suspended: {
+      title: 'Compte suspendu',
+      body: 'Cette boutique a été suspendue. Contactez le support pour la réactiver.',
     },
-    "signOut": "Se déconnecter"
+    signOut: 'Se déconnecter',
   },
   billing: {
     currentPlan: 'Votre formule',

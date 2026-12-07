@@ -2,10 +2,16 @@ import type { arApp } from './ar.app';
 
 export const enApp: typeof arApp = {
   errors: {
-    account_pending: "Your account is waiting for approval.",
-    account_suspended: "This account is suspended. Contact support.",
-    days_invalid: "Days must be between 1 and 365.",
-    orders_invalid: "Enter a whole number other than 0 (up to one million).",
+    reset_link_invalid: 'This reset link is invalid or has expired. Ask for a new one.',
+    password_too_short: 'Password is too short (min 8 characters).',
+    confirm_mismatch: "The name you typed doesn't match the store. Nothing was deleted.",
+    cannot_delete_own_store: "You can't delete the store you're using.",
+    cannot_delete_self: "You can't delete your own account.",
+    account_has_store: 'This account belongs to a store. Delete the store instead.',
+    account_pending: 'Your account is waiting for approval.',
+    account_suspended: 'This account is suspended. Contact support.',
+    days_invalid: 'Days must be between 1 and 365.',
+    orders_invalid: 'Enter a whole number other than 0 (up to one million).',
     sheet_url_invalid: 'Paste the full Google Sheets link (docs.google.com/spreadsheets/...).',
     sheet_exists: 'This sheet is already added.',
     sheet_limit: 'Limit reached (50 sheets).',
@@ -496,63 +502,69 @@ export const enApp: typeof arApp = {
     noTracking: 'No tracking number yet',
   },
   admin: {
-    "title": "Admin panel",
-    "tabs": {
-      "stores": "Accounts",
-      "payments": "Payments"
+    title: 'Admin panel',
+    tabs: {
+      stores: 'Accounts',
+      payments: 'Payments',
     },
-    "stats": {
-      "pendingStores": "Accounts awaiting approval",
-      "pendingPayments": "Payments to review",
-      "stores": "All stores",
-      "paidStores": "Paid plans"
+    stats: {
+      pendingStores: 'Accounts awaiting approval',
+      pendingPayments: 'Payments to review',
+      stores: 'All stores',
+      paidStores: 'Paid plans',
     },
-    "filters": {
-      "pending": "Pending",
-      "active": "Active",
-      "suspended": "Suspended",
-      "all": "All"
+    filters: {
+      pending: 'Pending',
+      active: 'Active',
+      suspended: 'Suspended',
+      all: 'All',
+      noStore: 'No store',
     },
-    "status": {
-      "pending": "Pending",
-      "active": "Active",
-      "suspended": "Suspended"
+    status: {
+      pending: 'Pending',
+      active: 'Active',
+      suspended: 'Suspended',
     },
-    "search": "Search by store, email, name or phone",
-    "noStores": "No accounts in this list.",
-    "joined": "Joined {{date}}",
-    "plan": "Plan",
-    "orders": "Orders used",
-    "paidUntil": "{{plan}} plan until {{date}}",
-    "trialUntil": "Free trial until {{date}}",
-    "approve": "Approve account",
-    "reject": "Reject",
-    "suspend": "Suspend",
-    "reactivate": "Reactivate",
-    "activatePlan": "Activate plan",
-    "extendTrial": "Extend trial",
-    "adjustQuota": "Adjust orders",
-    "cancelPlan": "Cancel plan",
-    "monthsLabel": "Months",
-    "daysLabel": "Extra days",
-    "ordersLabel": "Orders (+ add / − remove)",
-    "activate": "Activate",
-    "save": "Save",
-    "activateHint": "The period starts when the current plan ends, and the plan's orders are added for each month. The account is approved too.",
-    "quotaHint": "A negative number removes orders; the balance never drops below what was already used.",
-    "confirmSuspend": "Suspend store {{store}}? Its team will be locked out.",
-    "confirmCancelPlan": "Cancel the plan of {{store}} now?"
+    search: 'Search by store, email, name or phone',
+    noStores: 'No accounts in this list.',
+    joined: 'Joined {{date}}',
+    plan: 'Plan',
+    orders: 'Orders used',
+    paidUntil: '{{plan}} plan until {{date}}',
+    trialUntil: 'Free trial until {{date}}',
+    approve: 'Approve account',
+    reject: 'Reject',
+    suspend: 'Suspend',
+    reactivate: 'Reactivate',
+    activatePlan: 'Activate plan',
+    extendTrial: 'Extend trial',
+    adjustQuota: 'Adjust orders',
+    cancelPlan: 'Cancel plan',
+    monthsLabel: 'Months',
+    daysLabel: 'Extra days',
+    ordersLabel: 'Orders (+ add / − remove)',
+    activate: 'Activate',
+    save: 'Save',
+    activateHint: "The period starts when the current plan ends, and the plan's orders are added for each month. The account is approved too.",
+    quotaHint: 'A negative number removes orders; the balance never drops below what was already used.',
+    confirmSuspend: 'Suspend store {{store}}? Its team will be locked out.',
+    confirmCancelPlan: 'Cancel the plan of {{store}} now?',
+    noStoreHint: "People who signed up but haven't created a store yet, so they can't use the dashboard.",
+    deleteAccount: 'Delete account',
+    confirmDeleteAccount: 'Permanently delete {{email}}? They can sign up again later.',
+    deleteStore: 'Delete store',
+    confirmDeleteStore: 'This is permanent: all orders, products and team. To confirm, type the store name: {{store}}',
   },
   accountGate: {
-    "pending": {
-      "title": "Your account is under review",
-      "body": "Thanks for signing up! We'll review and activate your account shortly. The dashboard opens automatically once it's approved."
+    pending: {
+      title: 'Your account is under review',
+      body: "Thanks for signing up! We'll review and activate your account shortly. The dashboard opens automatically once it's approved.",
     },
-    "suspended": {
-      "title": "Account suspended",
-      "body": "This store has been suspended. Contact support to reactivate it."
+    suspended: {
+      title: 'Account suspended',
+      body: 'This store has been suspended. Contact support to reactivate it.',
     },
-    "signOut": "Sign out"
+    signOut: 'Sign out',
   },
   billing: {
     currentPlan: 'Your plan',

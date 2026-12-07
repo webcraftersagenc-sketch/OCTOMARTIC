@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Ban, CalendarPlus, Check, CirclePlay, PackagePlus, Search, Sparkles, XCircle } from 'lucide-react';
+import { Ban, CalendarPlus, Check, CirclePlay, PackagePlus, Search, Sparkles, Trash2, XCircle } from 'lucide-react';
 import { useMutation, useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@convex/_generated/api';
@@ -21,7 +21,7 @@ import { planLabel } from '@/features/settings/billingFormat';
 import { FilterChips, PaymentsPanel } from './PaymentsAdminPage';
 
 const TABS = ['stores', 'payments'] as const;
-const FILTERS = ['pending', 'active', 'suspended', 'all'] as const;
+const FILTERS = ['all', 'pending', 'active', 'suspended', 'noStore'] as const;
 type Filter = (typeof FILTERS)[number];
 
 const STORE_STATUS_CLASS = {
@@ -74,9 +74,9 @@ function Overview() {
 
 function StoresPanel() {
   const { t } = useTranslation();
-  const [filter, setFilter] = useState<Filter>('pending');
+  const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
-  const rows = useQuery(api.admin.listStores, { filter, search: search.trim() || undefined });
+  const rows = useQuery(api.admin.listStores, filter === 'noStore' ? 'skip' : { filter, search: search.trim() || undefined });
   return (
     <>
       <div className="mx-auto mb-3 max-w-4xl">
@@ -86,7 +86,9 @@ function StoresPanel() {
         </div>
       </div>
       <FilterChips options={FILTERS.map((k) => ({ key: k, label: t(`admin.filters.${k}`) }))} value={filter} onChange={setFilter} />
-      {rows === undefined ? (
+      {filter === 'noStore' ? (
+        <AccountsWithoutStore search={search.trim().toLowerCase()} />
+      ) : rows === undefined ? (
         <PageLoader />
       ) : rows.length === 0 ? (
         <EmptyState title={t('admin.noStores')} />
@@ -101,6 +103,50 @@ function StoresPanel() {
   );
 }
 
+/** Signed up but never created a store: they can't use the app until they finish onboarding. */
+function AccountsWithoutStore({ search }: { search: string }) {
+  const { t, i18n } = useTranslation();
+  const rows = useQuery(api.admin.listAccountsWithoutStore);
+  const remove = useMutation(api.admin.deleteAccount);
+  const [error, setError] = useState<string | null>(null);
+  if (rows === undefined) return <PageLoader />;
+  const shown = search ? rows.filter((r) => [r.email, r.name, r.phone].some((f) => f.toLowerCase().includes(search))) : rows;
+  if (shown.length === 0) return <EmptyState title={t('admin.noStores')} />;
+  return (
+    <div className="mx-auto grid max-w-4xl gap-3">
+      <p className="text-sm text-muted-foreground">{t('admin.noStoreHint')}</p>
+      <ErrorText code={error} />
+      {shown.map((a) => (
+        <Card key={a._id}>
+          <CardBody className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-semibold" dir="ltr">
+                {a.email || '—'}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {[a.name, a.phone].filter(Boolean).join(' · ')}
+                {a.name || a.phone ? ' · ' : ''}
+                {t('admin.joined', { date: formatDateTime(a._creationTime, i18n.language) })}
+              </p>
+            </div>
+            <Button
+              size="sm"
+              variant="destructive"
+              onClick={() => {
+                if (!window.confirm(t('admin.confirmDeleteAccount', { email: a.email }))) return;
+                setError(null);
+                remove({ userId: a._id }).catch((e: unknown) => setError(errorCode(e)));
+              }}
+            >
+              {t('admin.deleteAccount')} <Trash2 />
+            </Button>
+          </CardBody>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
 type Store = FunctionReturnType<typeof api.admin.listStores>[number];
 type Action = 'plan' | 'trial' | 'quota' | null;
 
@@ -109,6 +155,7 @@ function StoreCard({ s }: { s: Store }) {
   const lang = i18n.language;
   const setStatus = useMutation(api.admin.setStoreStatus);
   const cancelPlan = useMutation(api.admin.cancelPlan);
+  const deleteStore = useMutation(api.admin.deleteStore);
   const [open, setOpen] = useState<Action>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -210,6 +257,19 @@ function StoreCard({ s }: { s: Store }) {
               {s.status === 'pending' ? t('admin.reject') : t('admin.suspend')} <Ban />
             </Button>
           ) : null}
+          <Button
+            size="sm"
+            variant="ghost"
+            className={cn('text-destructive hover:bg-destructive/10', s.status === 'suspended' && 'ms-auto')}
+            disabled={busy}
+            onClick={() => {
+              const typed = window.prompt(t('admin.confirmDeleteStore', { store: s.slug }));
+              if (typed === null) return;
+              void run(() => deleteStore({ merchantId: id, confirmSlug: typed }));
+            }}
+          >
+            {t('admin.deleteStore')} <Trash2 />
+          </Button>
         </div>
 
         {open === 'plan' ? <PlanForm merchantId={id} busy={busy} run={run} /> : null}

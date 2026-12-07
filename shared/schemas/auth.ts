@@ -12,7 +12,6 @@ export const storeSlugSchema = z
 
 export const signInSchema = z.object({
   email: z.email('email_invalid').trim().toLowerCase(),
-  store: storeSlugSchema,
   password: z.string().min(1, 'required'),
 });
 export type SignInInput = z.infer<typeof signInSchema>;

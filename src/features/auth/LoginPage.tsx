@@ -9,7 +9,7 @@ import { ErrorText } from '@/components/data/ErrorText';
 import { EnvelopeSimple, Lock } from '@phosphor-icons/react';
 import { errorCode } from '@/lib/errors';
 import { AuthLayout } from './AuthLayout';
-import { IconField, StoreField, SubmitButton } from './fields';
+import { IconField, SubmitButton } from './fields';
 import { useZodForm } from './useZodForm';
 
 export function LoginPage() {
@@ -18,7 +18,7 @@ export function LoginPage() {
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? '/app';
   const { signIn, pending } = useSignInWithUsernamePassword(api.auth);
-  const selectStore = useMutation(api.merchants.selectStore);
+  const ensureActiveStore = useMutation(api.merchants.ensureActiveStore);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const { errors, onSubmit } = useZodForm(signInSchema, async (data) => {
@@ -33,7 +33,8 @@ export function LoginPage() {
       return;
     }
     try {
-      await selectStore({ store: data.store });
+      // Opens the user's own store; no store name to type.
+      await ensureActiveStore({});
       void navigate(from, { replace: true });
     } catch (e) {
       setServerError(errorCode(e));
@@ -44,8 +45,12 @@ export function LoginPage() {
     <AuthLayout title={t('auth.signIn')}>
       <form noValidate onSubmit={onSubmit} className="grid gap-4">
         <IconField name="email" type="email" icon={EnvelopeSimple} label={t('auth.email')} autoComplete="email" error={errors.email} />
-        <StoreField error={errors.store} />
         <IconField name="password" type="password" icon={Lock} label={t('auth.password')} autoComplete="current-password" error={errors.password} />
+        <p className="-mt-1 text-end text-sm">
+          <Link to="/forgot-password" className="font-semibold text-primary hover:underline">
+            {t('auth.forgotPassword')}
+          </Link>
+        </p>
         <ErrorText code={serverError} />
         <SubmitButton disabled={pending}>{t('auth.signIn')}</SubmitButton>
         <p className="text-center text-sm">

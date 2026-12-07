@@ -1,9 +1,15 @@
 export const arApp = {
   errors: {
-    account_pending: "حسابك في انتظار موافقة الإدارة.",
-    account_suspended: "تم إيقاف هذا الحساب. تواصل مع الدعم.",
-    days_invalid: "عدد الأيام بين 1 و 365.",
-    orders_invalid: "أدخل عدداً صحيحاً غير صفري (حتى مليون).",
+    reset_link_invalid: 'رابط إعادة التعيين غير صالح أو منتهي الصلاحية. اطلب رابطاً جديداً.',
+    password_too_short: 'كلمة المرور قصيرة جداً (8 أحرف على الأقل).',
+    confirm_mismatch: 'الاسم المكتوب لا يطابق اسم المتجر. لم يُحذف شيء.',
+    cannot_delete_own_store: 'لا يمكنك حذف متجرك الحالي.',
+    cannot_delete_self: 'لا يمكنك حذف حسابك.',
+    account_has_store: 'هذا الحساب مرتبط بمتجر. احذف المتجر بدلاً من ذلك.',
+    account_pending: 'حسابك في انتظار موافقة الإدارة.',
+    account_suspended: 'تم إيقاف هذا الحساب. تواصل مع الدعم.',
+    days_invalid: 'عدد الأيام بين 1 و 365.',
+    orders_invalid: 'أدخل عدداً صحيحاً غير صفري (حتى مليون).',
     sheet_url_invalid: 'الصق رابط Google Sheets كاملاً (docs.google.com/spreadsheets/...).',
     sheet_exists: 'هذه الورقة مضافة من قبل.',
     sheet_limit: 'وصلت للحد الأقصى (50 ورقة).',
@@ -494,63 +500,69 @@ export const arApp = {
     noTracking: 'بدون رقم تتبع بعد',
   },
   admin: {
-    "title": "لوحة الإدارة",
-    "tabs": {
-      "stores": "الحسابات",
-      "payments": "المدفوعات"
+    title: 'لوحة الإدارة',
+    tabs: {
+      stores: 'الحسابات',
+      payments: 'المدفوعات',
     },
-    "stats": {
-      "pendingStores": "حسابات تنتظر الموافقة",
-      "pendingPayments": "مدفوعات تنتظر المراجعة",
-      "stores": "كل المتاجر",
-      "paidStores": "اشتراكات مدفوعة"
+    stats: {
+      pendingStores: 'حسابات تنتظر الموافقة',
+      pendingPayments: 'مدفوعات تنتظر المراجعة',
+      stores: 'كل المتاجر',
+      paidStores: 'اشتراكات مدفوعة',
     },
-    "filters": {
-      "pending": "في الانتظار",
-      "active": "مفعّلة",
-      "suspended": "موقوفة",
-      "all": "الكل"
+    filters: {
+      pending: 'في الانتظار',
+      active: 'مفعّلة',
+      suspended: 'موقوفة',
+      all: 'الكل',
+      noStore: 'بدون متجر',
     },
-    "status": {
-      "pending": "في الانتظار",
-      "active": "مفعّل",
-      "suspended": "موقوف"
+    status: {
+      pending: 'في الانتظار',
+      active: 'مفعّل',
+      suspended: 'موقوف',
     },
-    "search": "ابحث بالمتجر، البريد، الاسم أو الهاتف",
-    "noStores": "لا توجد حسابات في هذه القائمة.",
-    "joined": "سجّل {{date}}",
-    "plan": "الباقة",
-    "orders": "الطلبيات المستعملة",
-    "paidUntil": "باقة {{plan}} حتى {{date}}",
-    "trialUntil": "تجربة مجانية حتى {{date}}",
-    "approve": "قبول الحساب",
-    "reject": "رفض",
-    "suspend": "إيقاف",
-    "reactivate": "إعادة التفعيل",
-    "activatePlan": "تفعيل باقة",
-    "extendTrial": "تمديد التجربة",
-    "adjustQuota": "تعديل الطلبيات",
-    "cancelPlan": "إلغاء الباقة",
-    "monthsLabel": "عدد الأشهر",
-    "daysLabel": "أيام إضافية",
-    "ordersLabel": "طلبيات (+ إضافة / − حذف)",
-    "activate": "تفعيل",
-    "save": "حفظ",
-    "activateHint": "تبدأ المدة بعد نهاية الباقة الحالية، وتُضاف طلبيات الباقة لكل شهر. يُقبل الحساب تلقائياً.",
-    "quotaHint": "رقم سالب يُنقص من الرصيد، ولا ينزل الرصيد تحت ما تم استعماله.",
-    "confirmSuspend": "إيقاف المتجر {{store}}؟ لن يتمكن فريقه من الدخول.",
-    "confirmCancelPlan": "إلغاء باقة {{store}} الآن؟"
+    search: 'ابحث بالمتجر، البريد، الاسم أو الهاتف',
+    noStores: 'لا توجد حسابات في هذه القائمة.',
+    joined: 'سجّل {{date}}',
+    plan: 'الباقة',
+    orders: 'الطلبيات المستعملة',
+    paidUntil: 'باقة {{plan}} حتى {{date}}',
+    trialUntil: 'تجربة مجانية حتى {{date}}',
+    approve: 'قبول الحساب',
+    reject: 'رفض',
+    suspend: 'إيقاف',
+    reactivate: 'إعادة التفعيل',
+    activatePlan: 'تفعيل باقة',
+    extendTrial: 'تمديد التجربة',
+    adjustQuota: 'تعديل الطلبيات',
+    cancelPlan: 'إلغاء الباقة',
+    monthsLabel: 'عدد الأشهر',
+    daysLabel: 'أيام إضافية',
+    ordersLabel: 'طلبيات (+ إضافة / − حذف)',
+    activate: 'تفعيل',
+    save: 'حفظ',
+    activateHint: 'تبدأ المدة بعد نهاية الباقة الحالية، وتُضاف طلبيات الباقة لكل شهر. يُقبل الحساب تلقائياً.',
+    quotaHint: 'رقم سالب يُنقص من الرصيد، ولا ينزل الرصيد تحت ما تم استعماله.',
+    confirmSuspend: 'إيقاف المتجر {{store}}؟ لن يتمكن فريقه من الدخول.',
+    confirmCancelPlan: 'إلغاء باقة {{store}} الآن؟',
+    noStoreHint: 'أشخاص سجّلوا لكن لم يُنشئوا متجراً بعد، لذلك لا يمكنهم استعمال لوحة التحكم.',
+    deleteAccount: 'حذف الحساب',
+    confirmDeleteAccount: 'حذف الحساب {{email}} نهائياً؟ يمكنه التسجيل من جديد لاحقاً.',
+    deleteStore: 'حذف المتجر',
+    confirmDeleteStore: 'الحذف نهائي: كل الطلبيات والمنتجات والفريق. للتأكيد اكتب اسم المتجر: {{store}}',
   },
   accountGate: {
-    "pending": {
-      "title": "حسابك قيد المراجعة",
-      "body": "شكراً على التسجيل! سنراجع حسابك ونفعّله قريباً. ستفتح لوحة التحكم تلقائياً بعد الموافقة."
+    pending: {
+      title: 'حسابك قيد المراجعة',
+      body: 'شكراً على التسجيل! سنراجع حسابك ونفعّله قريباً. ستفتح لوحة التحكم تلقائياً بعد الموافقة.',
     },
-    "suspended": {
-      "title": "تم إيقاف الحساب",
-      "body": "تم إيقاف هذا المتجر. تواصل مع الدعم لإعادة تفعيله."
+    suspended: {
+      title: 'تم إيقاف الحساب',
+      body: 'تم إيقاف هذا المتجر. تواصل مع الدعم لإعادة تفعيله.',
     },
-    "signOut": "تسجيل الخروج"
+    signOut: 'تسجيل الخروج',
   },
   billing: {
     currentPlan: 'خطتك الحالية',

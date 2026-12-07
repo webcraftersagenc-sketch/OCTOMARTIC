@@ -67,6 +67,15 @@ export default defineSchema({
     .index('by_merchant', ['merchantId'])
     .index('by_status', ['status']),
 
+  // One-time "forgot password" links. Only the token's hash is stored.
+  passwordResets: defineTable({
+    userId: v.id('users'),
+    tokenHash: v.string(),
+    expiresAt: v.number(),
+  })
+    .index('by_token_hash', ['tokenHash'])
+    .index('by_user', ['userId']),
+
   memberships: defineTable({
     merchantId: v.id('merchants'),
     userId: v.id('users'),

@@ -1,10 +1,11 @@
 import { v } from 'convex/values';
 import { planById } from '../shared/billing';
-import { components } from './_generated/api';
+import { components, internal } from './_generated/api';
 import type { Doc } from './_generated/dataModel';
 import { internalMutation, mutation, query, type QueryCtx } from './_generated/server';
 import { appError } from './lib/access';
 import { applyPlan, DAY_MS, loginEmail, requirePlatformAdmin, storeStatus, UNLIMITED_ORDERS } from './lib/admin';
+import { deleteStoreBatch, deleteUser } from './lib/deleteStore';
 
 const LIST_LIMIT = 200;
 const COUNT_LIMIT = 500;
@@ -197,5 +198,95 @@ export const adjustQuota = mutation({
     const quota = Math.min(Math.max(merchant.orderQuota + args.orders, merchant.ordersUsed), UNLIMITED_ORDERS);
     await ctx.db.patch(merchant._id, { orderQuota: quota });
     return null;
+  },
+});
+
+/** Permanently delete a store with all its orders, products, team and settings. */
+export const deleteStore = mutation({
+  args: { merchantId: v.id('merchants'), confirmSlug: v.string() },
+  handler: async (ctx, args) => {
+    const admin = await requirePlatformAdmin(ctx);
+    const merchant = await getStore(ctx, args.merchantId);
+    if (args.confirmSlug.trim().toLowerCase() !== merchant.slug) throw appError('INVALID_INPUT', 'confirm_mismatch');
+    if (admin.activeMerchantId === merchant._id) throw appError('FORBIDDEN', 'cannot_delete_own_store');
+    // Lock the team out right away; the data is removed in background batches.
+    await ctx.db.patch(merchant._id, { status: 'suspended' });
+    await ctx.scheduler.runAfter(0, internal.admin.continueDeleteStore, { merchantId: merchant._id });
+    return null;
+  },
+});
+
+export const continueDeleteStore = internalMutation({
+  args: { merchantId: v.id('merchants') },
+  handler: async (ctx, args) => {
+    const done = await deleteStoreBatch(ctx, args.merchantId);
+    if (!done) await ctx.scheduler.runAfter(0, internal.admin.continueDeleteStore, { merchantId: args.merchantId });
+    return null;
+  },
+});
+
+/** People who signed up but never finished creating a store. */
+export const listAccountsWithoutStore = query({
+  args: {},
+  handler: async (ctx) => {
+    await requirePlatformAdmin(ctx);
+    const users = await ctx.db.query('users').order('desc').take(COUNT_LIMIT);
+    const rows = [];
+    for (const u of users) {
+      if (u.activeMerchantId) continue;
+      const membership = await ctx.db.query('memberships').withIndex('by_user', (q) => q.eq('userId', u._id)).first();
+      if (membership) continue;
+      rows.push({
+        _id: u._id,
+        _creationTime: u._creationTime,
+        email: (await loginEmail(ctx, u._id)) ?? u.email ?? '',
+        name: [u.firstName, u.lastName].filter(Boolean).join(' '),
+        phone: u.phone ?? '',
+      });
+    }
+    return rows;
+  },
+});
+
+/** Delete an account that has no store, freeing its email to sign up again. */
+export const deleteAccount = mutation({
+  args: { userId: v.id('users') },
+  handler: async (ctx, args) => {
+    const admin = await requirePlatformAdmin(ctx);
+    if (admin._id === args.userId) throw appError('FORBIDDEN', 'cannot_delete_self');
+    const membership = await ctx.db.query('memberships').withIndex('by_user', (q) => q.eq('userId', args.userId)).first();
+    if (membership) throw appError('CONFLICT', 'account_has_store');
+    await deleteUser(ctx, args.userId);
+    return null;
+  },
+});
+
+/**
+ * One-off cleanup of accounts created by test scripts, matched by sign-in email domain:
+ *   npx convex run admin:deleteTestAccounts '{"domain":"test.dz"}'
+ */
+export const deleteTestAccounts = internalMutation({
+  args: { domain: v.string() },
+  handler: async (ctx, args) => {
+    const suffix = `@${args.domain.trim().toLowerCase().replace(/^@/, '')}`;
+    if (suffix.length < 4) throw appError('INVALID_INPUT');
+    let stores = 0;
+    let accounts = 0;
+    for (const m of await ctx.db.query('merchants').take(1000)) {
+      const owner = await loginEmail(ctx, m.createdBy);
+      if (!owner?.endsWith(suffix)) continue;
+      await ctx.db.patch(m._id, { status: 'suspended' });
+      await ctx.scheduler.runAfter(0, internal.admin.continueDeleteStore, { merchantId: m._id });
+      stores++;
+    }
+    for (const u of await ctx.db.query('users').take(2000)) {
+      const email = await loginEmail(ctx, u._id);
+      if (!email?.endsWith(suffix)) continue;
+      const membership = await ctx.db.query('memberships').withIndex('by_user', (q) => q.eq('userId', u._id)).first();
+      if (membership) continue; // removed with their store
+      await deleteUser(ctx, u._id);
+      accounts++;
+    }
+    return { storesScheduled: stores, accountsDeleted: accounts };
   },
 });
