@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { ExternalLink, FileSpreadsheet, LogOut, Pause, Play, Plus, RefreshCw, Save, Sheet as SheetIcon, Trash2, X } from 'lucide-react';
+import { ExternalLink, FileSpreadsheet, ListChecks, LogOut, Pause, Play, Plus, RefreshCw, Save, Sheet as SheetIcon, Trash2, X } from 'lucide-react';
 import { useAction, useMutation, useQuery } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { api } from '@convex/_generated/api';
 import type { Id } from '@convex/_generated/dataModel';
@@ -61,14 +61,20 @@ export function GoogleSheets() {
   const [params, setParams] = useSearchParams();
   const [consent, setConsent] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [addedCount, setAddedCount] = useState(0);
   const googleResult = params.get('google');
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PillButton onClick={() => setConsent(true)} disabled={!isManager}>
-          {t('googleX.account')} <GoogleG className="size-5" />
-        </PillButton>
+        {/* Connecting an account only shows once the platform has Google keys (or one is already connected). */}
+        {config?.enabled || (accounts?.length ?? 0) > 0 ? (
+          <PillButton onClick={() => setConsent(true)} disabled={!isManager}>
+            {t('googleX.account')} <GoogleG className="size-5" />
+          </PillButton>
+        ) : (
+          <span />
+        )}
         <PillButton onClick={() => setAdding(true)} disabled={!isManager}>
           {t('googleX.sheet')} <FileSpreadsheet className="size-5 text-success" />
         </PillButton>
@@ -91,6 +97,15 @@ export function GoogleSheets() {
               setParams(next, { replace: true });
             }}
           >
+            <X className="size-4" />
+          </button>
+        </div>
+      ) : null}
+
+      {addedCount > 0 ? (
+        <div className="flex items-center justify-between gap-2 rounded-lg bg-success/10 px-3 py-2 text-sm text-success">
+          <span>{t('googleX.addedMany', { count: addedCount })}</span>
+          <button type="button" aria-label="close" onClick={() => setAddedCount(0)}>
             <X className="size-4" />
           </button>
         </div>
@@ -119,7 +134,7 @@ export function GoogleSheets() {
       </Card>
 
       <ConsentModal open={consent} onClose={() => setConsent(false)} enabled={config?.enabled ?? false} />
-      {adding ? <AddSheetModal onClose={() => setAdding(false)} accounts={accounts ?? []} pickerReady={Boolean(config?.apiKey && config.appId)} config={config} /> : null}
+      {adding ? <AddSheetModal onClose={() => setAdding(false)} onAdded={setAddedCount} accounts={accounts ?? []} pickerReady={Boolean(config?.apiKey && config.appId)} config={config} /> : null}
     </div>
   );
 }
@@ -214,8 +229,10 @@ function AddSheetModal({
   accounts,
   pickerReady,
   config,
+  onAdded,
 }: {
   onClose: () => void;
+  onAdded: (count: number) => void;
   accounts: GoogleAccount[];
   pickerReady: boolean;
   config: FunctionReturnType<typeof api.google.config> | undefined;
@@ -232,6 +249,7 @@ function AddSheetModal({
   const [merge, setMerge] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lineError, setLineError] = useState<string | null>(null);
   const pickerToken = useAction(api.google.pickerToken);
   const listTabs = useAction(api.google.listTabs);
   const addFromGoogle = useMutation(api.sheets.addFromGoogle);
@@ -264,11 +282,23 @@ function AddSheetModal({
 
   const save = async () => {
     setError(null);
+    setLineError(null);
     setBusy(true);
     const options = { storeName: storeName.trim() || undefined, startRow, mergeVariant: merge };
     try {
       if (isPublic) {
-        await addPublic({ url, ...options });
+        // One link per line: each line becomes its own sheet; stop at the first bad line.
+        const lines = url.split(/\s+/).map((l) => l.trim()).filter(Boolean);
+        for (const [i, line] of lines.entries()) {
+          try {
+            await addPublic({ url: line, ...options });
+          } catch (e) {
+            setUrl(lines.slice(i).join('\n'));
+            setLineError(lines.length > 1 ? t('googleX.linkFailed', { line: i + 1 }) : null);
+            throw e;
+          }
+        }
+        if (lines.length > 1) onAdded(lines.length);
       } else {
         const tab = tabs.find((x) => x.sheetId === tabId);
         if (!file || !tab) return setError('sheet_pick_required');
@@ -298,8 +328,18 @@ function AddSheetModal({
           )}
         </Field>
         {isPublic ? (
-          <Field label={t('sheetsX.url')} className="sm:col-span-1 lg:col-span-2">
-            {(id) => <Input id={id} dir="ltr" placeholder="https://docs.google.com/spreadsheets/d/…" value={url} onChange={(e) => setUrl(e.target.value)} />}
+          <Field label={t('googleX.urls')} className="sm:col-span-1 lg:col-span-2">
+            {(id) => (
+              <textarea
+                id={id}
+                dir="ltr"
+                rows={3}
+                className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                placeholder={'https://docs.google.com/spreadsheets/d/…\nhttps://docs.google.com/spreadsheets/d/…'}
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+              />
+            )}
           </Field>
         ) : (
           <>
@@ -351,7 +391,8 @@ function AddSheetModal({
       {!isPublic && !pickerReady ? <p className="mt-2 text-sm text-amber-700">{t('googleX.pickerNotConfigured')}</p> : null}
       {isPublic ? <p className="mt-2 text-xs text-muted-foreground">{t('googleX.publicHint')}</p> : null}
 
-      <div className="mt-2">
+      <div className="mt-2 flex flex-wrap items-baseline gap-1 text-sm">
+        {lineError ? <span className="text-destructive">{lineError}</span> : null}
         <ErrorText code={error} />
       </div>
       <div className="mt-4 flex justify-end gap-3 border-t pt-4">
@@ -437,6 +478,9 @@ function SourceRow({ s, canEdit }: { s: Source; canEdit: boolean }) {
           <Button size="sm" variant="outline" onClick={() => void setActive({ sourceId: s._id, active: !s.active })}>
             {s.active ? <Pause /> : <Play />} {s.active ? t('sheetsX.pause') : t('sheetsX.resume')}
           </Button>
+          <Link to="/app/orders" className="inline-flex h-8 items-center gap-1 rounded-md border border-primary/40 px-3 text-xs text-primary hover:bg-primary/10">
+            <ListChecks className="size-4" /> {t('googleX.viewOrders')}
+          </Link>
           <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1 rounded-md border px-3 text-xs hover:bg-accent">
             <ExternalLink className="size-4" /> {t('sheetsX.open')}
           </a>

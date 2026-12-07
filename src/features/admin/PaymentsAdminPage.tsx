@@ -7,35 +7,50 @@ import type { FunctionReturnType } from 'convex/server';
 import { EmptyState } from '@/components/data/EmptyState';
 import { ErrorText } from '@/components/data/ErrorText';
 import { PageLoader } from '@/components/data/PageLoader';
-import { PageTabs } from '@/components/data/PageTabs';
 import { Button } from '@/components/ui/button';
 import { Card, CardBody } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { useTab } from '@/hooks/useTab';
 import { errorCode } from '@/lib/errors';
 import { formatDateTime, formatDzd } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { formatUsdt, planLabel, STATUS_CLASS } from '@/features/settings/billingFormat';
 
-const TABS = ['pending', 'approved', 'rejected'] as const;
+const STATUSES = ['pending', 'approved', 'rejected'] as const;
 
 /** Platform admins check incoming manual payments and activate merchant plans. */
-export function PaymentsAdminPage() {
+export function PaymentsPanel() {
   const { t } = useTranslation();
-  const isAdmin = useQuery(api.billing.isPlatformAdmin);
-  const [tab, setTab] = useTab(TABS);
-  if (isAdmin === undefined) return <PageLoader />;
-  if (!isAdmin) return <ErrorText code="FORBIDDEN" />;
+  const [status, setStatus] = useState<(typeof STATUSES)[number]>('pending');
   return (
     <>
-      <h1 className="mb-4 text-center text-xl font-bold text-primary">{t('billing.adminTitle')}</h1>
-      <PageTabs tabs={TABS.map((k) => ({ key: k, label: t(`billing.status.${k}`) }))} value={tab} onChange={setTab} />
-      <PaymentList status={tab} />
+      <FilterChips options={STATUSES.map((k) => ({ key: k, label: t(`billing.status.${k}`) }))} value={status} onChange={setStatus} />
+      <PaymentList status={status} />
     </>
   );
 }
 
-function PaymentList({ status }: { status: (typeof TABS)[number] }) {
+export function FilterChips<K extends string>({ options, value, onChange }: { options: { key: K; label: string }[]; value: K; onChange: (k: K) => void }) {
+  return (
+    <div className="mx-auto mb-4 flex max-w-4xl flex-wrap gap-2">
+      {options.map((o) => (
+        <button
+          key={o.key}
+          type="button"
+          aria-pressed={value === o.key}
+          onClick={() => onChange(o.key)}
+          className={cn(
+            'rounded-full border px-3.5 py-1.5 text-sm transition-colors',
+            value === o.key ? 'border-primary bg-primary/10 font-semibold text-primary' : 'bg-background hover:bg-muted',
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function PaymentList({ status }: { status: (typeof STATUSES)[number] }) {
   const { t } = useTranslation();
   const rows = useQuery(api.billing.adminListPayments, { status });
   if (rows === undefined) return <PageLoader />;

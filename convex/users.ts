@@ -37,6 +37,7 @@ export const me = query({
               name: merchant.name,
               slug: merchant.slug,
               plan: merchant.plan,
+              status: merchant.status ?? 'active',
               trialEndsAt: merchant.trialEndsAt,
               orderQuota: merchant.orderQuota,
               ordersUsed: merchant.ordersUsed,

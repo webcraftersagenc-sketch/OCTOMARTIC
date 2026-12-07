@@ -28,6 +28,8 @@ export default defineSchema({
     name: v.string(),
     slug: v.string(), // store subdomain
     plan: v.union(v.literal('trial'), v.literal('paid')),
+    /** Account approval by a platform admin. Missing = created before approvals existed = active. */
+    status: v.optional(v.union(v.literal('pending'), v.literal('active'), v.literal('suspended'))),
     trialEndsAt: v.number(),
     /** Paid plan id from shared/billing PLANS, and when the paid period ends. */
     planId: v.optional(v.string()),
@@ -42,7 +44,9 @@ export default defineSchema({
       originWilayaCode: v.optional(v.number()),
     }),
     createdBy: v.id('users'),
-  }).index('by_slug', ['slug']),
+  })
+    .index('by_slug', ['slug'])
+    .index('by_status', ['status']),
 
   // Manual subscription payments (BaridiMob, CCP, Binance Pay), approved by a platform admin.
   payments: defineTable({

@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 import { PageLoader } from '@/components/data/PageLoader';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { NotFound } from '@/pages/NotFound';
@@ -40,7 +40,8 @@ export const router = createBrowserRouter([
       { path: 'settings', lazy: async () => ({ Component: (await import('@/features/settings/SettingsPage')).SettingsPage }) },
       { path: 'tutorials', lazy: async () => ({ Component: (await import('@/features/tutorials/TutorialsPage')).TutorialsPage }) },
       { path: 'labels', lazy: async () => ({ Component: (await import('@/features/labels/LabelsPage')).LabelsPage }) },
-      { path: 'admin/payments', lazy: async () => ({ Component: (await import('@/features/admin/PaymentsAdminPage')).PaymentsAdminPage }) },
+      { path: 'admin', lazy: async () => ({ Component: (await import('@/features/admin/AdminPage')).AdminPage }) },
+      { path: 'admin/payments', element: <Navigate to="/app/admin?tab=payments" replace /> },
       { path: 'ai', lazy: async () => ({ Component: (await import('@/features/ai/AiPage')).AiPage }) },
     ],
   },

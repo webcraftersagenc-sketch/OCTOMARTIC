@@ -105,6 +105,136 @@
   }
 }
 
+/* ---------- Landing motion ----------
+ * Only opacity, transform and filter animate, so nothing shifts the layout.
+ * Load animations always finish on their own (no JS needed to show content);
+ * scroll animations apply only where the browser supports view timelines,
+ * so elsewhere everything is simply visible. */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes drift {
+  50% {
+    translate: 0 14px;
+  }
+}
+
+/* Hero, on page load. Stagger with style="--d: 120ms". */
+.anim-rise {
+  animation: rise-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) both;
+}
+.anim-word {
+  display: inline-block;
+  animation: rise-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) both;
+}
+
+/* Slowly moving highlight across gradient text. */
+.text-shimmer {
+  background-image: linear-gradient(90deg, #e4baff 0%, #b46aff 25%, #ffffff 50%, #b46aff 75%, #e4baff 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+.anim-drift {
+  animation: drift 9s ease-in-out infinite;
+}
+.anim-drift-slow {
+  animation: drift 13s ease-in-out -4s infinite;
+}
+
+@supports (animation-timeline: view()) {
+  /* Elements rise into place as they scroll into view. --i offsets items in the same row. */
+  .scroll-reveal {
+    animation: reveal-up linear both;
+    animation-timeline: view();
+    animation-range: entry calc(min(var(--i, 0), 5) * 6%) entry calc(75% + min(var(--i, 0), 5) * 6%);
+  }
+  .scroll-grow {
+    transform-origin: var(--origin, center);
+    animation: grow-x linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 35%;
+  }
+  /* Reading progress bar along the top of the page. */
+  .scroll-progress {
+    transform-origin: 0 50%;
+    animation: grow-x linear both;
+    animation-timeline: scroll(root);
+  }
+  [dir='rtl'] .scroll-progress {
+    transform-origin: 100% 50%;
+  }
+}
+@supports not (animation-timeline: view()) {
+  .scroll-progress {
+    display: none;
+  }
+}
+
+/* Reduced motion (also on when Windows animations are turned off): keep the soft fades,
+ * drop movement, blur and the looping effects. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise,
+  .anim-word,
+  .scroll-reveal,
+  .scroll-grow {
+    animation-name: fade-in;
+  }
+  .text-shimmer,
+  .anim-drift,
+  .anim-drift-slow {
+    animation: none;
+  }
+}
+
 /* Shipping labels: rendered into .print-root (a body-level portal) and only that is printed. */
 .print-root {
   display: none;

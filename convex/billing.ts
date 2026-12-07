@@ -1,36 +1,18 @@
 import { v } from 'convex/values';
 import { isBillingMonths, isMethodConfigured, planById, quoteDzd, quoteUsdt } from '../shared/billing';
-import type { Doc } from './_generated/dataModel';
-import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server';
+import { mutation, query } from './_generated/server';
 import { appError, requireMember, requireUser } from './lib/access';
+import { applyPlan, isPlatformAdminUser, requirePlatformAdmin } from './lib/admin';
 
 const methodV = v.union(v.literal('baridimob'), v.literal('ccp'), v.literal('binance'));
 const statusV = v.union(v.literal('pending'), v.literal('approved'), v.literal('rejected'));
-const DAY_MS = 86_400_000;
 const MAX_PENDING = 3;
-const UNLIMITED_ORDERS = 1_000_000_000;
-
-/** Platform admins are listed by email in the PLATFORM_ADMIN_EMAILS env var (comma-separated). */
-function isAdminEmail(email: string | undefined): boolean {
-  if (!email) return false;
-  const list = (process.env.PLATFORM_ADMIN_EMAILS ?? '')
-    .split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-  return list.includes(email.toLowerCase());
-}
-
-async function requirePlatformAdmin(ctx: QueryCtx | MutationCtx): Promise<Doc<'users'>> {
-  const user = await requireUser(ctx);
-  if (!isAdminEmail(user.email)) throw appError('FORBIDDEN', 'Platform admins only');
-  return user;
-}
 
 export const isPlatformAdmin = query({
   args: {},
   handler: async (ctx) => {
     const user = await requireUser(ctx);
-    return isAdminEmail(user.email);
+    return await isPlatformAdminUser(ctx, user._id);
   },
 });
 
@@ -162,16 +144,8 @@ export const reviewPayment = mutation({
     if (!args.approve) return null;
 
     const merchant = await ctx.db.get(payment.merchantId);
-    const plan = planById(payment.planId);
-    if (!merchant || !plan) throw appError('NOT_FOUND');
-    const start = merchant.plan === 'paid' && merchant.planEndsAt && merchant.planEndsAt > now ? merchant.planEndsAt : now;
-    const addedOrders = plan.orders === null ? UNLIMITED_ORDERS : plan.orders * payment.months;
-    await ctx.db.patch(merchant._id, {
-      plan: 'paid',
-      planId: plan.id,
-      planEndsAt: start + payment.months * 30 * DAY_MS,
-      orderQuota: Math.min(merchant.orderQuota + addedOrders, UNLIMITED_ORDERS),
-    });
+    if (!merchant) throw appError('NOT_FOUND');
+    await applyPlan(ctx, merchant, payment.planId, payment.months);
     return null;
   },
 });

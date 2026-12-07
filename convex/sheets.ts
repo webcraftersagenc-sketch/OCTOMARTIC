@@ -8,7 +8,7 @@ import { accessTokenFor, GoogleError, googleGet } from './google';
 import { appError, requireMember } from './lib/access';
 import { ingestOrderDraft, orderDraftV } from './orders/ingest';
 
-const MAX_SOURCES = 10;
+const MAX_SOURCES = 50;
 const MAX_ROWS = 5000;
 const BATCH = 100;
 

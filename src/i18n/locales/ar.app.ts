@@ -1,8 +1,12 @@
 export const arApp = {
   errors: {
+    account_pending: "حسابك في انتظار موافقة الإدارة.",
+    account_suspended: "تم إيقاف هذا الحساب. تواصل مع الدعم.",
+    days_invalid: "عدد الأيام بين 1 و 365.",
+    orders_invalid: "أدخل عدداً صحيحاً غير صفري (حتى مليون).",
     sheet_url_invalid: 'الصق رابط Google Sheets كاملاً (docs.google.com/spreadsheets/...).',
     sheet_exists: 'هذه الورقة مضافة من قبل.',
-    sheet_limit: 'وصلت للحد الأقصى (10 أوراق).',
+    sheet_limit: 'وصلت للحد الأقصى (50 ورقة).',
     sheet_private: 'الورقة خاصة. اضغط مشاركة ← "أي شخص لديه الرابط" ← عارض، ثم أعد المزامنة.',
     sheet_not_found: 'الورقة غير موجودة أو حُذفت.',
     sheet_unreachable: 'تعذّر الوصول إلى Google Sheets. حاول بعد قليل.',
@@ -366,7 +370,11 @@ export const arApp = {
     choose: "اختر…",
     storeName: "اسم المتجر",
     publicLink: "رابط عام",
-    publicHint: "شارك الورقة: مشاركة ← أي شخص لديه الرابط ← عارض، ثم الصق الرابط.",
+    publicHint: "شارك كل ورقة: مشاركة ← أي شخص لديه الرابط ← عارض، ثم الصق الروابط (رابط في كل سطر لإضافة عدة أوراق مرة واحدة).",
+    urls: "روابط الأوراق",
+    viewOrders: "عرض الطلبيات",
+    addedMany: "تمت إضافة {{count}} ورقة. الطلبيات تظهر خلال لحظات.",
+    linkFailed: "السطر {{line}}:",
     merge: "دمج اسم المنتج مع النوع (المقاس/اللون)؟",
     merged: "المنتج + النوع مدمجان",
     startRow: "سطر البداية",
@@ -484,6 +492,65 @@ export const arApp = {
     products: 'المنتجات',
     note: 'ملاحظة',
     noTracking: 'بدون رقم تتبع بعد',
+  },
+  admin: {
+    "title": "لوحة الإدارة",
+    "tabs": {
+      "stores": "الحسابات",
+      "payments": "المدفوعات"
+    },
+    "stats": {
+      "pendingStores": "حسابات تنتظر الموافقة",
+      "pendingPayments": "مدفوعات تنتظر المراجعة",
+      "stores": "كل المتاجر",
+      "paidStores": "اشتراكات مدفوعة"
+    },
+    "filters": {
+      "pending": "في الانتظار",
+      "active": "مفعّلة",
+      "suspended": "موقوفة",
+      "all": "الكل"
+    },
+    "status": {
+      "pending": "في الانتظار",
+      "active": "مفعّل",
+      "suspended": "موقوف"
+    },
+    "search": "ابحث بالمتجر، البريد، الاسم أو الهاتف",
+    "noStores": "لا توجد حسابات في هذه القائمة.",
+    "joined": "سجّل {{date}}",
+    "plan": "الباقة",
+    "orders": "الطلبيات المستعملة",
+    "paidUntil": "باقة {{plan}} حتى {{date}}",
+    "trialUntil": "تجربة مجانية حتى {{date}}",
+    "approve": "قبول الحساب",
+    "reject": "رفض",
+    "suspend": "إيقاف",
+    "reactivate": "إعادة التفعيل",
+    "activatePlan": "تفعيل باقة",
+    "extendTrial": "تمديد التجربة",
+    "adjustQuota": "تعديل الطلبيات",
+    "cancelPlan": "إلغاء الباقة",
+    "monthsLabel": "عدد الأشهر",
+    "daysLabel": "أيام إضافية",
+    "ordersLabel": "طلبيات (+ إضافة / − حذف)",
+    "activate": "تفعيل",
+    "save": "حفظ",
+    "activateHint": "تبدأ المدة بعد نهاية الباقة الحالية، وتُضاف طلبيات الباقة لكل شهر. يُقبل الحساب تلقائياً.",
+    "quotaHint": "رقم سالب يُنقص من الرصيد، ولا ينزل الرصيد تحت ما تم استعماله.",
+    "confirmSuspend": "إيقاف المتجر {{store}}؟ لن يتمكن فريقه من الدخول.",
+    "confirmCancelPlan": "إلغاء باقة {{store}} الآن؟"
+  },
+  accountGate: {
+    "pending": {
+      "title": "حسابك قيد المراجعة",
+      "body": "شكراً على التسجيل! سنراجع حسابك ونفعّله قريباً. ستفتح لوحة التحكم تلقائياً بعد الموافقة."
+    },
+    "suspended": {
+      "title": "تم إيقاف الحساب",
+      "body": "تم إيقاف هذا المتجر. تواصل مع الدعم لإعادة تفعيله."
+    },
+    "signOut": "تسجيل الخروج"
   },
   billing: {
     currentPlan: 'خطتك الحالية',

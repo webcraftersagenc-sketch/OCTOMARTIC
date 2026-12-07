@@ -2,9 +2,13 @@ import type { arApp } from './ar.app';
 
 export const enApp: typeof arApp = {
   errors: {
+    account_pending: "Your account is waiting for approval.",
+    account_suspended: "This account is suspended. Contact support.",
+    days_invalid: "Days must be between 1 and 365.",
+    orders_invalid: "Enter a whole number other than 0 (up to one million).",
     sheet_url_invalid: 'Paste the full Google Sheets link (docs.google.com/spreadsheets/...).',
     sheet_exists: 'This sheet is already added.',
-    sheet_limit: 'Limit reached (10 sheets).',
+    sheet_limit: 'Limit reached (50 sheets).',
     sheet_private: 'The sheet is private. Share → "Anyone with the link" → Viewer, then sync again.',
     sheet_not_found: 'Sheet not found or deleted.',
     sheet_unreachable: 'Could not reach Google Sheets. Try again shortly.',
@@ -368,7 +372,11 @@ export const enApp: typeof arApp = {
     choose: "Choose…",
     storeName: "Store name",
     publicLink: "Public link",
-    publicHint: "Share the sheet: Share → Anyone with the link → Viewer, then paste the link.",
+    publicHint: "Share each sheet: Share → Anyone with the link → Viewer, then paste the links (one per line to add several sheets at once).",
+    urls: "Sheet links",
+    viewOrders: "View orders",
+    addedMany: "{{count}} sheets added. Orders appear in a moment.",
+    linkFailed: "Line {{line}}:",
     merge: "Merge product name and variant?",
     merged: "product + variant merged",
     startRow: "Start row",
@@ -486,6 +494,65 @@ export const enApp: typeof arApp = {
     products: 'Products',
     note: 'Note',
     noTracking: 'No tracking number yet',
+  },
+  admin: {
+    "title": "Admin panel",
+    "tabs": {
+      "stores": "Accounts",
+      "payments": "Payments"
+    },
+    "stats": {
+      "pendingStores": "Accounts awaiting approval",
+      "pendingPayments": "Payments to review",
+      "stores": "All stores",
+      "paidStores": "Paid plans"
+    },
+    "filters": {
+      "pending": "Pending",
+      "active": "Active",
+      "suspended": "Suspended",
+      "all": "All"
+    },
+    "status": {
+      "pending": "Pending",
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "search": "Search by store, email, name or phone",
+    "noStores": "No accounts in this list.",
+    "joined": "Joined {{date}}",
+    "plan": "Plan",
+    "orders": "Orders used",
+    "paidUntil": "{{plan}} plan until {{date}}",
+    "trialUntil": "Free trial until {{date}}",
+    "approve": "Approve account",
+    "reject": "Reject",
+    "suspend": "Suspend",
+    "reactivate": "Reactivate",
+    "activatePlan": "Activate plan",
+    "extendTrial": "Extend trial",
+    "adjustQuota": "Adjust orders",
+    "cancelPlan": "Cancel plan",
+    "monthsLabel": "Months",
+    "daysLabel": "Extra days",
+    "ordersLabel": "Orders (+ add / − remove)",
+    "activate": "Activate",
+    "save": "Save",
+    "activateHint": "The period starts when the current plan ends, and the plan's orders are added for each month. The account is approved too.",
+    "quotaHint": "A negative number removes orders; the balance never drops below what was already used.",
+    "confirmSuspend": "Suspend store {{store}}? Its team will be locked out.",
+    "confirmCancelPlan": "Cancel the plan of {{store}} now?"
+  },
+  accountGate: {
+    "pending": {
+      "title": "Your account is under review",
+      "body": "Thanks for signing up! We'll review and activate your account shortly. The dashboard opens automatically once it's approved."
+    },
+    "suspended": {
+      "title": "Account suspended",
+      "body": "This store has been suspended. Contact support to reactivate it."
+    },
+    "signOut": "Sign out"
   },
   billing: {
     currentPlan: 'Your plan',

@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as admin from "../admin.js";
 import type * as alerts from "../alerts.js";
 import type * as auth from "../auth.js";
 import type * as billing from "../billing.js";
@@ -22,6 +23,7 @@ import type * as googleOAuth from "../googleOAuth.js";
 import type * as http from "../http.js";
 import type * as labels from "../labels.js";
 import type * as lib_access from "../lib/access.js";
+import type * as lib_admin from "../lib/admin.js";
 import type * as lib_env from "../lib/env.js";
 import type * as members from "../members.js";
 import type * as merchants from "../merchants.js";
@@ -47,6 +49,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  admin: typeof admin;
   alerts: typeof alerts;
   auth: typeof auth;
   billing: typeof billing;
@@ -61,6 +64,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   labels: typeof labels;
   "lib/access": typeof lib_access;
+  "lib/admin": typeof lib_admin;
   "lib/env": typeof lib_env;
   members: typeof members;
   merchants: typeof merchants;

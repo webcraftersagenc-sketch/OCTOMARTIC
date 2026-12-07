@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, EnvelopeSimple, List, Moon, Phone, Sun, UserCircle, X } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, EnvelopeSimple, List, Phone, UserCircle, X } from '@phosphor-icons/react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Logo } from '@/components/shell/Logo';
 import { BRAND } from '@/config/brand';
-import { useTheme } from '@/hooks/useTheme';
 import { cn } from '@/lib/utils';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
@@ -31,7 +30,6 @@ const ROUND =
 
 export function PublicLayout() {
   const { t } = useTranslation();
-  const [theme, toggleTheme] = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname, hash } = useLocation();
   const links = [
@@ -66,9 +64,6 @@ export function PublicLayout() {
             <span className="max-sm:hidden [&_select]:border-[#7142c6] [&_select]:bg-[#26005d] [&_select]:text-white">
               <LanguageSwitcher />
             </span>
-            <button type="button" onClick={toggleTheme} aria-label={t('nav.toggleTheme')} className={ROUND}>
-              {theme === 'dark' ? <Moon weight="duotone" className="size-5" /> : <Sun weight="duotone" className="size-5" />}
-            </button>
             <Link to="/login" aria-label={t('auth.signIn')} className={ROUND}>
               <UserCircle weight="duotone" className="size-6" />
             </Link>

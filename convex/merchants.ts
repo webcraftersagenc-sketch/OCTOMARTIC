@@ -5,6 +5,7 @@ import { DEFAULT_MAX_CALL_ATTEMPTS, DEFAULT_RETRY_DELAYS_MINUTES } from '../shar
 import { storeSlugSchema } from '../shared/schemas/auth';
 import { mutation } from './_generated/server';
 import { appError, requireMember, requireUser } from './lib/access';
+import { isAdminEmail, loginEmail } from './lib/admin';
 
 const TRIAL_DAYS = 10;
 const TRIAL_ORDER_QUOTA = 5000;
@@ -34,11 +35,14 @@ export const createMerchant = mutation({
       .unique();
     if (taken) throw appError('CONFLICT', 'store_taken');
 
+    // The verified sign-in email, not the one sent by the form: platform admin rights depend on it.
+    const email = (await loginEmail(ctx, user._id)) ?? args.email.trim().toLowerCase();
     const merchantId = await ctx.db.insert('merchants', {
       name: slug.data,
       slug: slug.data,
       locale: 'ar',
       plan: 'trial',
+      status: isAdminEmail(email) ? 'active' : 'pending',
       trialEndsAt: Date.now() + TRIAL_DAYS * 86_400_000,
       orderQuota: TRIAL_ORDER_QUOTA,
       ordersUsed: 0,
@@ -47,7 +51,7 @@ export const createMerchant = mutation({
     });
     await ctx.db.insert('memberships', { merchantId, userId: user._id, role: 'owner' });
     await ctx.db.patch(user._id, {
-      email: args.email.trim().toLowerCase(),
+      email,
       firstName: args.firstName.trim().slice(0, 50),
       lastName: args.lastName.trim().slice(0, 50),
       phone: phone.e164,

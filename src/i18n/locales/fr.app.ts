@@ -2,9 +2,13 @@ import type { arApp } from './ar.app';
 
 export const frApp: typeof arApp = {
   errors: {
+    account_pending: "Votre compte est en attente de validation.",
+    account_suspended: "Ce compte est suspendu. Contactez le support.",
+    days_invalid: "Le nombre de jours doit être entre 1 et 365.",
+    orders_invalid: "Entrez un nombre entier différent de 0 (jusqu'à un million).",
     sheet_url_invalid: 'Collez le lien Google Sheets complet (docs.google.com/spreadsheets/...).',
     sheet_exists: 'Cette feuille est déjà ajoutée.',
-    sheet_limit: 'Limite atteinte (10 feuilles).',
+    sheet_limit: 'Limite atteinte (50 feuilles).',
     sheet_private: 'La feuille est privée. Partager → « Tous les utilisateurs disposant du lien » → Lecteur, puis resynchronisez.',
     sheet_not_found: 'Feuille introuvable ou supprimée.',
     sheet_unreachable: 'Google Sheets injoignable. Réessayez dans un instant.',
@@ -368,7 +372,11 @@ export const frApp: typeof arApp = {
     choose: "Choisir…",
     storeName: "Nom de la boutique",
     publicLink: "Lien public",
-    publicHint: "Partagez la feuille : Partager → Tous les utilisateurs disposant du lien → Lecteur, puis collez le lien.",
+    publicHint: "Partagez chaque feuille : Partager → Tous les utilisateurs disposant du lien → Lecteur, puis collez les liens (un par ligne pour en ajouter plusieurs).",
+    urls: "Liens des feuilles",
+    viewOrders: "Voir les commandes",
+    addedMany: "{{count}} feuilles ajoutées. Les commandes apparaissent dans un instant.",
+    linkFailed: "Ligne {{line}} :",
     merge: "Fusionner le nom du produit et la variante ?",
     merged: "produit + variante fusionnés",
     startRow: "Ligne de départ",
@@ -486,6 +494,65 @@ export const frApp: typeof arApp = {
     products: 'Produits',
     note: 'Note',
     noTracking: 'Pas encore de n° de suivi',
+  },
+  admin: {
+    "title": "Panneau d'administration",
+    "tabs": {
+      "stores": "Comptes",
+      "payments": "Paiements"
+    },
+    "stats": {
+      "pendingStores": "Comptes à valider",
+      "pendingPayments": "Paiements à vérifier",
+      "stores": "Toutes les boutiques",
+      "paidStores": "Abonnements payants"
+    },
+    "filters": {
+      "pending": "En attente",
+      "active": "Actifs",
+      "suspended": "Suspendus",
+      "all": "Tous"
+    },
+    "status": {
+      "pending": "En attente",
+      "active": "Actif",
+      "suspended": "Suspendu"
+    },
+    "search": "Rechercher par boutique, e-mail, nom ou téléphone",
+    "noStores": "Aucun compte dans cette liste.",
+    "joined": "Inscrit le {{date}}",
+    "plan": "Offre",
+    "orders": "Commandes utilisées",
+    "paidUntil": "Offre {{plan}} jusqu’au {{date}}",
+    "trialUntil": "Essai gratuit jusqu’au {{date}}",
+    "approve": "Valider le compte",
+    "reject": "Refuser",
+    "suspend": "Suspendre",
+    "reactivate": "Réactiver",
+    "activatePlan": "Activer une offre",
+    "extendTrial": "Prolonger l'essai",
+    "adjustQuota": "Ajuster les commandes",
+    "cancelPlan": "Annuler l'offre",
+    "monthsLabel": "Mois",
+    "daysLabel": "Jours en plus",
+    "ordersLabel": "Commandes (+ ajouter / − retirer)",
+    "activate": "Activer",
+    "save": "Enregistrer",
+    "activateHint": "La période commence à la fin de l'offre en cours et les commandes de l'offre sont ajoutées pour chaque mois. Le compte est aussi validé.",
+    "quotaHint": "Un nombre négatif retire des commandes ; le solde ne descend jamais sous ce qui est déjà utilisé.",
+    "confirmSuspend": "Suspendre la boutique {{store}} ? Son équipe n'aura plus accès.",
+    "confirmCancelPlan": "Annuler l'offre de {{store}} maintenant ?"
+  },
+  accountGate: {
+    "pending": {
+      "title": "Votre compte est en cours de vérification",
+      "body": "Merci pour votre inscription ! Nous allons vérifier et activer votre compte rapidement. Le tableau de bord s'ouvrira automatiquement après validation."
+    },
+    "suspended": {
+      "title": "Compte suspendu",
+      "body": "Cette boutique a été suspendue. Contactez le support pour la réactiver."
+    },
+    "signOut": "Se déconnecter"
   },
   billing: {
     currentPlan: 'Votre formule',

@@ -2,11 +2,11 @@ import { arApp } from './ar.app';
 
 export const ar = {
   nav: {
+    admin: "لوحة الإدارة",
     payments: 'المدفوعات',
     faq: 'الأسئلة الشائعة',
     contact: 'تواصل معنا',
     startNow: 'ابدأ الآن',
-    toggleTheme: 'تبديل الوضع الليلي',
     home: 'الرئيسية',
     features: 'المميزات',
     pricing: 'الأسعار',

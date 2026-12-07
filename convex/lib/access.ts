@@ -51,6 +51,9 @@ export async function requireMember(ctx: QueryCtx | MutationCtx, minRole: Role =
   if (RANK[membership.role] < RANK[minRole]) throw appError('FORBIDDEN', `Requires ${minRole}`);
   const merchant = await ctx.db.get(merchantId);
   if (!merchant) throw appError('NO_MERCHANT');
+  // New stores wait for a platform admin to approve them; suspended stores are locked out.
+  if (merchant.status === 'pending') throw appError('FORBIDDEN', 'account_pending');
+  if (merchant.status === 'suspended') throw appError('FORBIDDEN', 'account_suspended');
   return { user, userId: user._id, merchant, merchantId, role: membership.role };
 }
 

@@ -15,7 +15,7 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () =>
   const { t } = useTranslation();
   const isAdmin = useQuery(api.billing.isPlatformAdmin);
   const isAgent = useMe()?.role === 'agent';
-  const all = isAdmin ? [...APP_NAV, { to: '/app/admin/payments', labelKey: 'nav.payments' as const, icon: ShieldCheck }] : APP_NAV;
+  const all = isAdmin ? [...APP_NAV, { to: '/app/admin', labelKey: 'nav.admin' as const, icon: ShieldCheck }] : APP_NAV;
   const nav = isAgent ? all.filter((n) => agentCanOpen(n.to)) : all;
   return (
     <aside
